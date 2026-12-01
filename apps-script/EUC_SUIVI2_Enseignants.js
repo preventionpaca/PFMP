@@ -68,6 +68,8 @@ function EUC_SUIVI2_pageEnseignants_(e) {
   /* DEV694 : identifiants du dossier ou du dépôt (« Éditer la fiche ») réservés à l'administration. */
   if (!admin) (vue.fiches || []).forEach(function(f) { if (f) { delete f.dossier; delete f.depot; } });
   if (!admin) (vue.classes || []).forEach(function(c) { (c.periodes || []).forEach(function(p) { Object.keys(p.lignes || {}).forEach(function(k) { if (p.lignes[k][6]) p.lignes[k][6] = 0; }); }); });
+  /* DEV744 : signature du proviseur (lue à chaque affichage, jamais en cache) : visible par tous, cochée par l'administration. */
+  if (typeof EUC_DEV744_appliquer_ === 'function') try { EUC_DEV744_appliquer_(vue, EUC_DEV744_lireTout_()); } catch (eSig) { console.log('DEV744 : ' + (eSig && eSig.message || eSig)); }
   t.donnees = JSON.stringify(vue).replace(/</g, '\\u003c').replace(new RegExp('\\u2028', 'g'), '\\u2028').replace(new RegExp('\\u2029', 'g'), '\\u2029');
   /* DEV714 : calcul « même entreprise » partagé avec le PDF du courriel de dépôt. */
   t.dev714 = typeof EUC_DEV714_source_ === 'function' ? EUC_DEV714_source_() : 'function EUC_DEV714_memeEntreprise_(){return [];}function EUC_DEV714_profsTexte_(){return \'\';}function EUC_DEV714_lignes_(){return [];}var EUC_DEV714_ENTETES_=[];';

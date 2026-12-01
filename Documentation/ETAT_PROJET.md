@@ -1,5 +1,12 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 1er décembre 2026 — DEV744 : convention signée par le proviseur
+
+- Tableau de suivi (`Suivi_Enseignants_DEV576.html`, visible par les professeurs) : toute convention avec entreprise (statut « Convention enregistrée » ou P.dif en entreprise) porte « ⏳ En attente de signature du proviseur » jusqu'à ce que l'administration coche « Convention signée » ; elle porte alors « ✔ Convention signée par le proviseur le … ». La mention figure aussi dans l'export PDF/Excel.
+- Case réservée à l'administration (`EUC_DEV744_signer`, contrôle administrateur, verrou), désactivée avec indicateur pendant l'enregistrement, état rétabli en erreur ou après 60 s.
+- Stockage (`EUC_DEV744_SignatureProviseur.js`) : propriétés du script, une entrée par classe et période, aucune colonne Grist ajoutée. La signature vaut pour le numéro de convention coché : après rupture et nouvelle convention, l'élève repasse « en attente ». Lue à chaque affichage (hors cache du moteur) ; le compte qui a coché n'est jamais envoyé aux pages.
+- Tests : `tests/run-dev744-tests.js` (6), données fictives.
+
 ## Mise à jour du 1er décembre 2026 — DEV743 : une seule entreprise par élève et par période
 
 - Incident : un élève a déclaré en ligne une entreprise le 23/11 (PFMP-2026-S0083), puis une autre le 01/12. Le premier dépôt, encore « à valider », a été **remplacé sous le même numéro** (règle DEV664 « mise à jour du dépôt en attente ») : la première entreprise a disparu de l'application (elle reste dans le courriel de dépôt du 23/11 et l'historique Grist). Les deux saisies venaient du formulaire en ligne, pas d'un QR code.

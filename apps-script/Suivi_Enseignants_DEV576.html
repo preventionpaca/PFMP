@@ -40,7 +40,7 @@ tr.apprenti td{background:var(--jaune)}
 .b-ANNULEE,.b-INTERROMPUE,.b-RUPTURE{background:#f1f1f1;color:#555}.b-CONTRAT{background:var(--ok-fond);color:var(--ok)}.b-SANS_CONTRAT{background:var(--alerte-fond);color:var(--alerte)}.b-APPRENTI{background:var(--app-fond);color:var(--app)}
 .b-PDIF_ENTREPRISE{background:var(--ok-fond);color:var(--ok)}.b-PDIF_LYCEE{background:#e8f0fe;color:#1d4ed8}.b-PDIF_A_DEFINIR{background:var(--alerte-fond);color:var(--alerte)}
 .mixte{display:block;margin-top:4px;font-size:12px;color:var(--app)}
-.petit{display:block;margin-top:3px;font-size:12px;color:var(--gris)}.decale{display:block;margin-top:3px;font-size:12px;color:var(--alerte);font-weight:700}
+.petit{display:block;margin-top:3px;font-size:12px;color:var(--gris)}.signee{display:block;margin-top:3px;font-size:12px;color:#08745f;font-weight:700}.attente-sig{display:block;margin-top:3px;font-size:12px;color:#9a5b00;font-weight:700}.sig744{display:block;margin-top:4px;font-size:12px;cursor:pointer}.sig-etat{display:block;font-size:11px;color:var(--gris)}.decale{display:block;margin-top:3px;font-size:12px;color:var(--alerte);font-weight:700}
 .total{font-size:12px;color:var(--gris);text-align:right;margin-top:1px}.total b{color:var(--texte)}
 .per{cursor:pointer;border-radius:6px}.per:hover,.per:focus-visible{background:var(--clair);outline:none}.gros b{font-size:17px}
 .carte{cursor:pointer}.occupe{opacity:.6;pointer-events:none}.occupe::after{content:'Chargement…';display:block;font-size:12px;color:var(--vert);margin-top:4px}
@@ -206,6 +206,9 @@ var D=<?!= donnees ?>,CFG=<?!= config ?>;
       if(!c.ce&&!p.pdif&&st!=='APPRENTI'||p.pdif&&st==='PDIF_ENTREPRISE')badge+=/^\d{4}-/.test(l[5]||'')?'<span class="edition">🖨 Éditée le '+dfr(l[5])+'</span>':'<span class="edition non">Non éditée</span>';
       /* DEV660 : administration : PDF archivé dans Drive (rang dans le PDF de la classe) et réimpression de la seule convention de l'élève (même numéro, même QR). */
       if(CFG.admin&&l[6]&&l[6][0]){var dej=/^\d{4}-/.test(l[5]||'');badge+='<span class="pdf-liens noprint">'+(l[6][1]?'<a href="'+esc(l[6][1])+'" target="_blank" rel="noopener" title="PDF archivé dans Drive">📄 PDF Drive'+(l[6][2]?' <small>(convention '+esc(l[6][2])+' du PDF de la classe)</small>':'')+'</a>':'')+'<a href="'+esc(CFG.base+'?page=convention-pfmp-print&rid='+encodeURIComponent(l[6][0]))+'" target="_blank" rel="noopener" class="reimp"'+(dej?' data-date="'+esc(dfr(l[5]))+'"':'')+'>🖨 '+(dej?'Réimprimer':'Imprimer')+' sa convention</a></span>';}
+      /* DEV744 : convention papier signée par le proviseur, ou en attente (visible par tous ; case réservée à l'administration). */
+      if(l[7]!==undefined&&l[7]!==0){badge+=l[7]?'<span class="signee">✔ Convention signée par le proviseur le '+dfr(l[7])+'</span>':'<span class="attente-sig">⏳ En attente de signature du proviseur</span>';
+        if(CFG.admin)badge+='<label class="sig744 noprint"><input type="checkbox" data-e="'+e[0]+'" data-n="'+esc(f&&f.numero||'')+'"'+(l[7]?' checked':'')+'> Convention signée</label><span class="sig-etat noprint" role="status"></span>';}
       if(l[4])badge+='<span class="badge b-APPRENTI" style="margin-top:4px">Apprenti</span><span class="mixte">Apprenti depuis le '+dfr(l[4][0])+(l[4][1]?' (jusqu’au '+dfr(l[4][1])+')':'')+'</span>';
       var ent=(f&&f.entreprise?'<a href="#" class="vers-carte" data-ent="'+esc(f.entreprise)+'" data-adr="'+esc(f.lieu||f.adresse||'')+'" title="Voir l’entreprise sur la carte et l’itinéraire">'+esc(f.entreprise)+' <span aria-hidden="true">📍</span></a>':'')+(f&&f.nomSaisi?'<span class="petit">Saisi : '+esc(f.nomSaisi)+'</span>':'');
       return '<tr class="'+(app?'apprenti':'')+'"><td>'+(app?'<span class="pastille" title="Apprenti">A</span>':'')+'<b>'+esc(e[1])+'</b>'+(CFG.admin?'<br><button class="btn demission noprint" type="button" style="margin-top:6px;font-size:12px;padding:3px 8px" data-id="'+e[0]+'" data-nom="'+esc(e[1])+'">Démissionnaire</button>':'')+(CFG.admin&&f&&(f.depot||f.dossier)?'<br><a class="btn editer-fiche noprint" style="display:inline-block;margin-top:6px;font-size:12px;padding:3px 8px;text-decoration:none" target="_blank" rel="noopener" title="Corriger le responsable et le tuteur dans l’administration des conventions (motif obligatoire)" href="'+esc(CFG.base+'?page=admin-conventions-pfmp&'+(f.depot?'depot='+f.depot:'dossier='+f.dossier))+'">✏️ Éditer la fiche</a>':'')+'</td><td>'+badge+'</td><td>'+ent+'</td><td>'+esc(f&&f.adresse)+(f&&f.lieu?'<div class="lieu-stage-cell" title="Les visites se font à cette adresse">⚠ Lieu du stage :<br>'+esc(f.lieu)+(f.lieuPar?'<br><span style="font-weight:400;font-size:12px">('+esc(f.lieuPar)+')</span>':'')+'</div>':'')+'</td><td>'+coord(f&&f.contact)+'</td><td>'+coord(f&&f.tuteur)+'</td><td>'+esc(c.pp.join(', '))+'</td><td>'+esc(l[2])+'</td><td>'+esc(l[3])+'</td></tr>';
@@ -232,6 +235,7 @@ var D=<?!= donnees ?>,CFG=<?!= config ?>;
     document.getElementById('ppAcces').onclick=function(){accesPP(c,p);};
     if(CFG.admin)document.getElementById('envoiTableau').onclick=function(){envoiTableau(this,c,p);};
     /* DEV687 : élèves démissionnaires encore dans Pronote (administration). */
+    if(CFG.admin)app.querySelectorAll('.sig744 input').forEach(function(x){x.onchange=function(){signer744(x,c,p);};});
     if(CFG.admin){document.getElementById('demissions').onclick=function(){listeDemissions(c);};app.querySelectorAll('button.demission').forEach(function(b){b.onclick=function(){marquerDemission(b);};});}
     document.getElementById('carte').onclick=function(){this.disabled=true;this.textContent='Ouverture de la carte…';ouvrir(carteUrl);};
     app.querySelectorAll('a.vers-carte').forEach(function(a){a.onclick=function(ev){ev.preventDefault();ev.stopPropagation();a.classList.add('occupe');
@@ -256,6 +260,13 @@ var D=<?!= donnees ?>,CFG=<?!= config ?>;
   function appelDem(b,txt,fn,arg,ok,ko){if(b.disabled)return;var old=b.innerHTML,fini=false;b.disabled=true;b.innerHTML='<span class="spin" aria-hidden="true"></span>'+txt;
     var fin=function(){fini=true;clearTimeout(t);b.disabled=false;b.innerHTML=old;},t=setTimeout(function(){if(fini)return;fin();ko({message:'délai dépassé : rechargez la page pour vérifier.'});},120000);
     google.script.run.withSuccessHandler(function(r){if(fini)return;fin();ok(r);}).withFailureHandler(function(e){if(fini)return;fin();ko(e);})[fn](arg);}
+  /* DEV744 : case « Convention signée » : désactivée avec indicateur pendant l'enregistrement, état initial rétabli en erreur ou délai dépassé. */
+  function signer744(x,c,p){var voulu=x.checked,etat=x.parentNode.nextSibling,fini=false;x.disabled=true;if(etat)etat.innerHTML='<span class="spin" aria-hidden="true"></span>Enregistrement…';
+    var fin=function(){fini=true;clearTimeout(t);x.disabled=false;},ko=function(e){x.checked=!voulu;if(etat)etat.textContent='Erreur : '+(e&&e.message||e);},
+      t=setTimeout(function(){if(fini)return;fin();ko({message:'délai dépassé : rechargez la page pour vérifier.'});},60000);
+    google.script.run.withSuccessHandler(function(r){if(fini)return;fin();var l=p.lignes[x.dataset.e];if(l)l[7]=r&&r.signee?r.le:'';var td=x.closest('td'),s=td&&td.querySelector('.signee,.attente-sig');
+        if(s){s.className=r.signee?'signee':'attente-sig';s.textContent=r.signee?'✔ Convention signée par le proviseur le '+dfr(r.le):'⏳ En attente de signature du proviseur';}if(etat)etat.textContent='Enregistré ✓';})
+      .withFailureHandler(function(e){if(fini)return;fin();ko(e);}).EUC_DEV744_signer({classeId:c.id,periodeId:p.id,eleveId:Number(x.dataset.e),numero:x.dataset.n,signee:voulu});}
   function marquerDemission(b){var nom=b.dataset.nom,etat=document.getElementById('demEtat');
     var motif=prompt('Marquer '+nom+' comme démissionnaire ?\n\nIl ne sera plus affiché dans le suivi des PFMP. L’import Pronote ne le réactivera pas tant qu’il y figure encore, puis l’archivera dès qu’il n’y sera plus. Vous pourrez annuler depuis « Élèves démissionnaires ».\n\nMotif (facultatif) :','');
     if(motif===null)return;
@@ -408,7 +419,7 @@ var D=<?!= donnees ?>,CFG=<?!= config ?>;
           var l=p.lignes[e[0]]||['SANS',-1,'','',0],f=l[1]>=0?D.fiches[l[1]]:null,st=l[0],app=c.ce||st==='APPRENTI'||!!l[4];
           var statut=LIB[st]||st;
           if((st==='APPRENTI'||st==='CONTRAT')&&f&&f.contratDebut)statut+='\nContrat depuis le '+dfr(f.contratDebut);
-          if(st!=='APPRENTI'&&!c.ce&&f&&!p.pdif){if(f.debut&&f.debut>p.debut)statut+='\nDébut décalé : '+dfr(f.debut);if(f.fin&&f.fin>p.fin)statut+='\nFin prolongée : '+dfr(f.fin);if(f.enregistreLe)statut+='\nEnregistrée le '+dfr(f.enregistreLe)+(f.numero?'\n'+f.numero:'');if(f.reserve)statut+='\nSous réserve de validation de l’entreprise';}
+          if(st!=='APPRENTI'&&!c.ce&&f&&!p.pdif){if(f.debut&&f.debut>p.debut)statut+='\nDébut décalé : '+dfr(f.debut);if(f.fin&&f.fin>p.fin)statut+='\nFin prolongée : '+dfr(f.fin);if(f.enregistreLe)statut+='\nEnregistrée le '+dfr(f.enregistreLe)+(f.numero?'\n'+f.numero:'');if(f.reserve)statut+='\nSous réserve de validation de l’entreprise';}if(l[7]!==undefined&&l[7]!==0)statut+=l[7]?'\nSignée par le proviseur le '+dfr(l[7]):'\nEn attente de signature du proviseur';
           if(l[4])statut+='\nApprenti depuis le '+dfr(l[4][0]);
           lignes.push([(app?'(A) ':'')+e[1],statut,(f&&f.entreprise||'')+(f&&f.nomSaisi?'\n(saisi : '+f.nomSaisi+')':''),(f&&f.adresse||'')+(f&&f.lieu?'\nLIEU DU STAGE : '+f.lieu:''),texteCoord(f&&f.contact),texteCoord(f&&f.tuteur),c.pp.join('\n'),l[2]||'',l[3]||'']);
           styles.push({app:app,st:st});bruts.push({contact:(f&&f.contact)||null,tuteur:(f&&f.tuteur)||null});
