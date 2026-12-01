@@ -1,5 +1,13 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 1er décembre 2026 — DEV743 : une seule entreprise par élève et par période
+
+- Incident : un élève a déclaré en ligne une entreprise le 23/11 (PFMP-2026-S0083), puis une autre le 01/12. Le premier dépôt, encore « à valider », a été **remplacé sous le même numéro** (règle DEV664 « mise à jour du dépôt en attente ») : la première entreprise a disparu de l'application (elle reste dans le courriel de dépôt du 23/11 et l'historique Grist). Les deux saisies venaient du formulaire en ligne, pas d'un QR code.
+- Désormais (`EUC_DEV743_UneEntrepriseParPeriode.js`) : tout nouveau dépôt est refusé côté serveur, sous le verrou d'écriture et avant toute attribution de numéro, si l'élève a pour la même période une convention active avec entreprise (ni interrompue, ni annulée, ni révoquée, ni supprimée) ou un dépôt en ligne non clos (ni validé, ni classé sans suite, ni refusé, ni essai, ni ignoré). Cela s'applique à la déclaration, à la demande d'aide et à la saisie par QR code. Le message renvoie au bureau G205 (04 92 29 30 65, bfe@lycee-les-eucalyptus.org) pour signaler la rupture ; plus aucun remplacement sous le même numéro.
+- Le formulaire signale la période déjà prise dès l'identification et bloque le passage à l'étape suivante.
+- Pour débloquer un élève (rupture, changement d'entreprise) : le bureau interrompt la convention ou classe le dépôt sans suite ; l'élève peut ensuite déclarer sa nouvelle entreprise. Une convention interrompue ou annulée ne bloque plus (auparavant, l'ancien contrôle la comptait encore).
+- Tests : `tests/run-dev743-tests.js` (8), données fictives.
+
 ## Mise à jour du 26 novembre 2026 — DEV742 : établissement fermé administrativement, saisie élève bloquée
 
 - `EUC_DEV742_EtablissementFerme.js` : `EUC_DEV742_ferme_(e)` (état INSEE « Fermé ») et le message unique : « Votre saisie est impossible car l’établissement est fermé administrativement. Veuillez contacter l’entreprise pour savoir s’il ne s’agit pas d’une erreur de numéro SIRET de leur part. Dans tous les cas, passez au bureau des formations et des entreprises (bureau G205). »

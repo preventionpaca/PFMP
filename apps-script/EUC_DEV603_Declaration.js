@@ -113,8 +113,11 @@ function EUC_DEV603_identifier(q) {
   var el = EUC_DEV603_trouverEleve_(lignes, ids, q.nom, q.prenom, naissance);
   if (!el) { cache.put(cle, String(essais + 1), 3600); throw new Error('Nous ne trouvons pas d’élève de ' + c.nom + ' avec ce nom, ce prénom et cette date de naissance. Vérifiez l’orthographe (comme sur Pronote).'); }
   var f = el.fields || {}, exp = Date.now() + EUC_DEV603_JETON_H_ * 3600000;
-  return { ok: true, jeton: EUC_DEV603_jeton_(Number(el.id), classeId, exp), eleve: EUC_DEV603_prenom_(f.Prenom_usage || f.Prenom) + ' ' + EUC_DEV603_nom_(f.Nom), classe: c.nom,
-    periodes: (c.periodes || []).filter(function(p) { return !p.suivi; }).map(function(p) { return { id: Number(p.id), libelle: p.libelle, debut: p.debut, fin: p.fin }; }) };
+  var pers = (c.periodes || []).filter(function(p) { return !p.suivi; }).map(function(p) { return { id: Number(p.id), libelle: p.libelle, debut: p.debut, fin: p.fin }; });
+  /* DEV743 : période déjà prise (convention ou dépôt en cours) signalée dès le choix de la période. */
+  var verrous = typeof EUC_DEV743_verrousPeriodes_ === 'function' ? EUC_DEV743_verrousPeriodes_(Number(el.id), pers) : {};
+  pers.forEach(function(p) { if (verrous[p.id]) p.verrou = verrous[p.id]; });
+  return { ok: true, jeton: EUC_DEV603_jeton_(Number(el.id), classeId, exp), eleve: EUC_DEV603_prenom_(f.Prenom_usage || f.Prenom) + ' ' + EUC_DEV603_nom_(f.Nom), classe: c.nom, periodes: pers };
 }
 
 /* ---------- Dépôt ---------- */
@@ -222,10 +225,14 @@ function EUC_DEV603_deposer(q) {
   if (emailEleve && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(emailEleve)) throw new Error('Votre adresse courriel est invalide.');
   var lock = LockService.getScriptLock(); if (!lock.tryLock(15000)) throw new Error('Beaucoup d’envois en même temps : réessayez dans un instant.');
   try {
-    /* Une convention déjà enregistrée pour cette période n'est jamais doublée. */
-    var deja = EUC_DEV603_conventionPeriode_(j.eleveId, periode.id);
-    if (deja) throw new Error('Une entreprise est déjà enregistrée pour cette période (' + deja + '). Contactez le bureau des entreprises pour la modifier.');
-    var enAttente = EUC_DEV603_enAttente_(j.eleveId, periode.libelle);
+    /* DEV743 : une seule entreprise par période : convention active ou dépôt non clos → refus (rupture au bureau G205), plus de remplacement. */
+    var enAttente = null;
+    if (typeof EUC_DEV743_exigerLibre_ === 'function') EUC_DEV743_exigerLibre_(j.eleveId, periode.id, periode.libelle);
+    else {
+      var deja = EUC_DEV603_conventionPeriode_(j.eleveId, periode.id);
+      if (deja) throw new Error('Une entreprise est déjà enregistrée pour cette période (' + deja + '). Contactez le bureau des entreprises pour la modifier.');
+      enAttente = EUC_DEV603_enAttente_(j.eleveId, periode.libelle);
+    }
     var numero = enAttente ? EUC_DEV603_t_((enAttente.fields || {}).Submission_ID).replace(/^SECOURS-/, '') : EUC_DEV603_numero_(m.annee);
     var ligne = EUC_DEV603_ligne_(numero, m.annee, eleve, { id: Number(c.id), nom: c.nom }, periode, ent, resp, tut, emailEleve);
     if (typeof EUC_DEV649_ligneTampon_ === 'function') EUC_DEV649_ligneTampon_(ligne, ent);
@@ -343,9 +350,13 @@ function EUC_DEV603_signalerProbleme(q) {
     /* DEV664 : comme la déclaration complète, jamais de doublon : convention déjà enregistrée → refus ;
      * demande déjà en attente pour la même période → mise à jour sous le même numéro. */
     if (j.eleveId && periode.id) {
-      var dejaAcces = EUC_DEV603_conventionPeriode_(j.eleveId, periode.id);
-      if (dejaAcces) throw new Error('Une entreprise est déjà enregistrée pour cette période (' + dejaAcces + '). Passe au bureau G205 pour la modifier.');
-      enAttente = EUC_DEV603_enAttente_(j.eleveId, periode.libelle);
+      /* DEV743 : une seule entreprise par période : demande d'aide refusée aussi (plus de mise à jour sous le même numéro). */
+      if (typeof EUC_DEV743_exigerLibre_ === 'function') EUC_DEV743_exigerLibre_(j.eleveId, periode.id, periode.libelle);
+      else {
+        var dejaAcces = EUC_DEV603_conventionPeriode_(j.eleveId, periode.id);
+        if (dejaAcces) throw new Error('Une entreprise est déjà enregistrée pour cette période (' + dejaAcces + '). Passe au bureau G205 pour la modifier.');
+        enAttente = EUC_DEV603_enAttente_(j.eleveId, periode.libelle);
+      }
     }
     numero = enAttente ? EUC_DEV603_t_((enAttente.fields || {}).Submission_ID).replace(/^SECOURS-/, '') : j.eleveId ? EUC_DEV603_numero_(m.annee) : 'ESSAI-' + Utilities.formatDate(new Date(), 'Europe/Paris', 'yyyyMMdd-HHmmss');
     var vide = { civilite: '', prenom: '', nom: EUC_DEV603_t_(q.contact).slice(0, 120), fonction: '', telephone: tel.format, courriel: EUC_DEV603_t_(q.courriel).toLowerCase() };

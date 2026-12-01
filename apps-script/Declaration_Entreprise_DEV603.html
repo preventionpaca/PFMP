@@ -200,10 +200,13 @@ $('bCode').onclick=function(){var b=this;$('mCode').textContent='';if(!$('captch
 $('b1').onclick=function(){var b=this;$('m1').textContent='';occupe(b,'Vérification…');
   appel('EUC_DEV603_identifier',{classeId:Number($('classe').value),nom:$('nomEleve').value,prenom:$('prenomEleve').value,naissance:$('naissance').value,captcha:$('captcha').value,captchaJeton:CAPTCHA,site:$('site').value},
     function(r){libre(b);JETON=r.jeton;PERIODES=r.periodes;/* DEV719 : index des personnes connues préparé à l'avance. */if(window.EUC717)EUC717.prechauffer({jeton:JETON});$('bonjour').textContent='Bonjour '+r.eleve+' ('+r.classe+').';
-      $('periode').innerHTML=r.periodes.length?r.periodes.map(function(p){return '<option value="'+p.id+'">'+esc(p.libelle)+' — du '+dfr(p.debut)+' au '+dfr(p.fin)+'</option>';}).join(''):'<option value="">Aucune période définie pour ta classe</option>';etape(2);},
+      $('periode').innerHTML=r.periodes.length?r.periodes.map(function(p){return '<option value="'+p.id+'">'+esc(p.libelle)+' — du '+dfr(p.debut)+' au '+dfr(p.fin)+'</option>';}).join(''):'<option value="">Aucune période définie pour ta classe</option>';etape(2);if(verrou743())erreur('m2',verrou743());},
     function(e){libre(b);erreur('m1',e);nouveauCode();});};
 /* Étape 2 */
-$('b2').onclick=function(){if(!$('periode').value){erreur('m2','Choisis ta période de stage.');return;}var m=$('emailEleve').value.trim();if(m&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(m)){erreur('m2','Adresse courriel invalide.');return;}$('m2').textContent='';etape(3);};
+/* DEV743 : une seule entreprise par période : période déjà prise → saisie bloquée, renvoi au bureau G205. */
+function verrou743(){var id=Number($('periode').value),p=(PERIODES||[]).filter(function(x){return Number(x.id)===id;})[0];return p&&p.verrou?p.verrou:'';}
+$('periode').onchange=function(){var v=verrou743();if(v)erreur('m2',v);else $('m2').textContent='';};
+$('b2').onclick=function(){if(!$('periode').value){erreur('m2','Choisis ta période de stage.');return;}var v743=verrou743();if(v743){erreur('m2',v743);return;}var m=$('emailEleve').value.trim();if(m&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(m)){erreur('m2','Adresse courriel invalide.');return;}$('m2').textContent='';etape(3);};
 /* Étape 3 : même vérification que le QR code (fiche connue ou Recherche d'entreprises). */
 var ND=false,ECHEC='';
 /* DEV673 : annuaire officiel (Recherche d'entreprises), interrogé depuis le navigateur (il refuse les serveurs Google).

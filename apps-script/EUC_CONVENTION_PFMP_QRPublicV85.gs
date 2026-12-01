@@ -384,6 +384,8 @@ function EUC_CONVENTION_enregistrerEntrepriseV117(token,d){
   var a=EUC_CONVENTION_lireRepriseV117_(token);
   if(EUC_CONVENTION_estDejaEnregistreeV568_(a))return EUC_CONVENTION_reponseDejaEnregistreeV568_(a);
   EUC_CONVENTION_exigerQRValideV511_(a);
+  /* DEV743 : dépôt en ligne déjà en cours pour la même période → pas de seconde entreprise par le QR code. */
+  if(typeof EUC_DEV743_exigerSansDepotQR_==='function')EUC_DEV743_exigerSansDepotQR_(a);
   d=d||{};
 
   function txt(v,n){
