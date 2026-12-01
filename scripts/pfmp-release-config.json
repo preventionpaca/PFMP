@@ -32,6 +32,7 @@
     {"page": "conventions-generees-pfmp", "scope": "admin", "expected": "Conventions générées"},
     {"page": "entreprises-monaco-pfmp", "scope": "admin", "expected": "Entreprises de Monaco"},
     {"page": "soumissions-a-traiter-pfmp", "scope": "admin", "expected": "Soumissions à traiter"},
+    {"page": "conventions-non-signees-pfmp", "scope": "admin", "expected": "Conventions non signées par le proviseur"},
     {"page": "statistiques-pfmp", "scope": "admin", "expected": "Statistiques PFMP"},
     {"page": "tableau-de-bord", "scope": "admin", "expected": "Tableau de bord"},
     {"page": "statistiques-direction", "scope": "admin", "expected": "Statistiques de l"},

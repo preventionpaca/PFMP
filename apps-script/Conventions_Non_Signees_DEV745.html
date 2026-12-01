@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<title>Conventions non signées — PFMP</title>
+<style>
+:root{--vert:#0b6b4f;--texte:#16302a;--gris:#5b6b66;--bord:#cfe3da;--attente:#9a5b00;--rouge:#b42318}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 Arial,sans-serif;color:var(--texte);background:#f7fbf9}
+header{background:linear-gradient(135deg,#eef9f5,#d8f0e6);color:#0b4f40;border-bottom:1px solid #bfe2da;padding:16px 20px}
+header h1{margin:0 0 4px;font-size:22px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+nav a{color:var(--vert);font-weight:700;text-decoration:none}
+.carte{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:14px 16px;margin:12px 0}
+input[type=search]{width:100%;max-width:420px;padding:8px 10px;border:1px solid #b9cfc9;border-radius:8px;font:inherit}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bord);vertical-align:top}
+th{font-size:12px;color:var(--gris)}
+.petit{display:block;font-size:12px;color:var(--gris)}
+.attente{color:var(--attente);font-weight:700}
+.signee{color:var(--vert);font-weight:700}
+.erreur{color:var(--rouge);font-weight:700}
+label.case{cursor:pointer;white-space:nowrap}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:tour .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes tour{to{transform:rotate(360deg)}}
+.tableau{overflow-x:auto}
+@media (max-width:640px){main{padding:10px}th:nth-child(4),td:nth-child(4){display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Conventions non signées par le proviseur</h1>
+  <div>Conventions enregistrées (élève avec entreprise) dont la version papier n’est pas encore signée. Les professeurs voient « En attente de signature du proviseur » dans le tableau de suivi tant que la case n’est pas cochée.</div>
+</header>
+<main>
+<nav><a href="__LIEN_ACCUEIL__">Accueil PFMP</a> · <a href="<?= adminBase ?>?page=admin-pfmp">Administration PFMP</a> › Conventions non signées</nav>
+<section class="carte">
+  <input type="search" id="recherche" placeholder="Filtrer : élève, classe, entreprise, numéro…" aria-label="Filtrer la liste">
+  <p id="etat" role="status"><span class="spin" aria-hidden="true"></span>Chargement de la liste…</p>
+  <div class="tableau"><table id="table" hidden><thead><tr><th>Élève</th><th>Classe / période</th><th>Entreprise</th><th>Convention</th><th>Signature du proviseur</th></tr></thead><tbody id="lignes"></tbody></table></div>
+</section>
+</main>
+<script>
+/* DEV745 : liste des conventions en attente de signature ; case « Convention signée » (même enregistrement que le tableau de suivi, DEV744). */
+var $=function(id){return document.getElementById(id);},L=[],SIGNEES={};
+function esc(v){var d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML;}
+function dfr(iso){iso=String(iso||'');return /^\d{4}-\d{2}-\d{2}/.test(iso)?iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4):'';}
+function norm(v){return String(v||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+function cle(x){return x.classeId+'_'+x.periodeId+'_'+x.eleveId;}
+function dessiner(){
+  var q=norm($('recherche').value).trim(),vus=L.filter(function(x){return !q||norm([x.eleve,x.classe,x.periode,x.entreprise,x.numero].join(' ')).indexOf(q)>=0;});
+  var reste=L.filter(function(x){return !SIGNEES[cle(x)];}).length;
+  $('etat').textContent=!L.length?'Toutes les conventions enregistrées sont signées par le proviseur.':reste+' convention(s) en attente de signature'+(q?' — recherche : '+vus.length+' résultat(s)':'')+'.';
+  $('table').hidden=!vus.length;
+  $('lignes').innerHTML=vus.map(function(x){var k=cle(x),s=SIGNEES[k];
+    return '<tr><td><b>'+esc(x.eleve)+'</b></td><td>'+esc(x.classe)+'<span class="petit">'+esc(x.periode)+'</span></td><td>'+esc(x.entreprise||'—')+'</td><td>'+esc(x.numero||'—')+(x.enregistreLe?'<span class="petit">Enregistrée le '+esc(dfr(x.enregistreLe))+'</span>':'')+'</td>'+
+      '<td><span class="'+(s?'signee':'attente')+'" data-etat="'+k+'">'+(s?'✔ Signée le '+esc(dfr(s)):'⏳ En attente')+'</span><br><label class="case"><input type="checkbox" data-k="'+k+'"'+(s?' checked':'')+'> Convention signée</label><span class="petit" data-msg="'+k+'" role="status"></span></td></tr>';}).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('#lignes input[type=checkbox]'),function(c){c.onchange=function(){signer(c);};});
+}
+/* Case désactivée avec indicateur pendant l'enregistrement ; état initial rétabli en erreur ou délai dépassé. */
+function signer(c){
+  var k=c.dataset.k,x=L.filter(function(y){return cle(y)===k;})[0],voulu=c.checked,msg=document.querySelector('[data-msg="'+k+'"]'),fini=false;if(!x)return;
+  c.disabled=true;msg.innerHTML='<span class="spin" aria-hidden="true"></span>Enregistrement…';
+  var fin=function(){fini=true;clearTimeout(t);c.disabled=false;},ko=function(e){c.checked=!voulu;msg.innerHTML='<span class="erreur">Erreur : '+esc(e&&e.message||e)+'</span>';},
+    t=setTimeout(function(){if(fini)return;fin();ko({message:'délai dépassé : rechargez la page pour vérifier.'});},60000);
+  google.script.run.withSuccessHandler(function(r){if(fini)return;fin();if(r&&r.signee)SIGNEES[k]=r.le;else delete SIGNEES[k];dessiner();var m=document.querySelector('[data-msg="'+k+'"]');if(m)m.textContent='Enregistré ✓';})
+    .withFailureHandler(function(e){if(fini)return;fin();ko(e);}).EUC_DEV744_signer({classeId:x.classeId,periodeId:x.periodeId,eleveId:x.eleveId,numero:x.numero,signee:voulu});
+}
+$('recherche').oninput=dessiner;
+(function charger(){
+  if(!(window.google&&google.script&&google.script.run)){$('etat').textContent='Liste indisponible dans cet aperçu.';return;}
+  var fini=false,t=setTimeout(function(){if(fini)return;fini=true;$('etat').innerHTML='<span class="erreur">Délai dépassé : rechargez la page.</span>';},120000);
+  google.script.run.withSuccessHandler(function(r){if(fini)return;fini=true;clearTimeout(t);L=(r&&r.lignes)||[];dessiner();})
+    .withFailureHandler(function(e){if(fini)return;fini=true;clearTimeout(t);$('etat').innerHTML='<span class="erreur">Erreur : '+esc(e&&e.message||e)+'</span>';}).EUC_DEV745_lister();
+})();
+</script>
+</body>
+</html>

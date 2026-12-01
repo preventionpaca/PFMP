@@ -61,6 +61,7 @@
     <!-- DEV728 : une ligne par rubrique, chacune avec le lien de la page où se traite le problème. -->
     <ul class="afaire-rubriques">
       <li id="aFaireEleves" hidden><b>Élèves — dépôts en ligne</b> : <span id="aFaireTexte"></span> <a id="aFaireLien" target="_top" href="<?= adminBase ?>?page=soumissions-a-traiter-pfmp">Ouvrir « Soumissions à traiter » →</a></li>
+      <li id="aFaireSignatures" hidden><b>Conventions — signature du proviseur</b> : <span id="aFaireSigTexte"></span> <a id="aFaireSigLien" target="_top" href="<?= adminBase ?>?page=conventions-non-signees-pfmp">Ouvrir la liste des conventions non signées →</a></li>
       <li id="aFaireCarte" hidden><b>Cartographie</b> : <span id="aFaireCarteTexte"></span> <a id="aFaireCarteLien" target="_top" href="<?= adminBase ?>?page=geocodage-pfmp-admin">Ouvrir « Entreprises et cartographie » →</a></li>
     </ul>
   </section>
@@ -79,6 +80,7 @@
         <a class="link" target="_top" href="<?= adminBase ?>?page=book-entreprises-pfmp&amp;outil=contacts">Répertoire entreprises et contacts<small>Corriger les noms, rechercher et exporter pour Excel ou PDF</small></a>
         <a class="link" target="_top" href="<?= adminBase ?>?page=contacts-entreprises-pfmp">Fiabiliser les contacts<small>Responsables et tuteurs : fautes, doublons, téléphones et courriels douteux ; une référence par personne</small></a>
         <a class="link" target="_top" href="<?= adminBase ?>?page=test-siret-pfmp">Tester un SIRET ou un NIS<small>Voir ce que l’élève obtiendrait pour un SIRET, un NIS de Monaco ou un nom, sans élève et sans rien enregistrer</small></a>
+        <a class="link" target="_top" href="<?= adminBase ?>?page=conventions-non-signees-pfmp">Conventions non signées par le proviseur<small>Conventions enregistrées dont la version papier n’est pas encore signée : cocher « Convention signée » (visible par les professeurs dans le suivi)</small></a>
         <a class="link" target="_top" href="<?= adminBase ?>?page=soumissions-a-traiter-pfmp">Soumissions à traiter (bureau G205)<small>Déclarations et demandes d’aide du formulaire en ligne : corriger le SIRET ou le NIS (Monaco), valider, classer les doublons</small></a>
       </div>
       <div class="param">
@@ -292,7 +294,12 @@ majB.onclick=function(){charger(true);};$('effectifs').addEventListener('toggle'
  * qu'elle n'a plus rien à traiter, le bandeau dès qu'aucune rubrique n'est affichée. */
 (function(){var z=document.getElementById('aFaireV694');if(!z||!(window.google&&google.script&&google.script.run))return;
   var g=function(i){return document.getElementById(i);},e=function(v){var d=document.createElement('div');d.textContent=v==null?'':v;return d.innerHTML;};
-  function voir(){z.hidden=g('aFaireEleves').hidden&&g('aFaireCarte').hidden;}
+  function voir(){z.hidden=g('aFaireEleves').hidden&&g('aFaireCarte').hidden&&g('aFaireSignatures').hidden;}
+  /* DEV745 : conventions enregistrées pas encore signées par le proviseur (rubrique retirée quand tout est signé). */
+  google.script.run.withSuccessHandler(function(r){if(!r||!r.total){g('aFaireSignatures').hidden=true;voir();return;}
+    var cl=(r.classes||[]).slice(0,6).map(function(c){return e(c.classe)+' : '+e(c.nombre);}).join(' · ')+((r.classes||[]).length>6?' · …':'');
+    g('aFaireSigTexte').innerHTML='<b>'+e(r.total)+'</b> '+(r.total>1?'conventions pas encore signées':'convention pas encore signée')+' par le proviseur'+(cl?' — '+cl:'');g('aFaireSignatures').hidden=false;voir();})
+  .withFailureHandler(function(){g('aFaireSignatures').hidden=true;voir();}).EUC_DEV745_compter({});
   google.script.run.withSuccessHandler(function(r){var l=(r&&r.points)||[];if(!l.length){g('aFaireEleves').hidden=true;voir();return;}
     g('aFaireTexte').innerHTML=l.map(function(x){return '<b>'+e(x.nombre)+'</b> '+e(x.texte);}).join(' · ');g('aFaireEleves').hidden=false;voir();})
   .withFailureHandler(function(){g('aFaireEleves').hidden=true;voir();}).EUC_DEV694_aFaire();
@@ -303,7 +310,7 @@ majB.onclick=function(){charger(true);};$('effectifs').addEventListener('toggle'
 /* DEV728 : chaque lien de l'accueil affiche un spinner dès le clic, jusqu'à l'ouverture de la page (repère visible même
  * avec beaucoup d'onglets) ; retiré au retour sur la page ou après 30 s, et au bout de 3 s pour un nouvel onglet. */
 (function(){function fin(a){a.classList.remove('chargement');a.removeAttribute('aria-busy');var sp=a.querySelector('.spin.lien728');if(sp)sp.remove();}
-  document.addEventListener('click',function(ev){var a=ev.target&&ev.target.closest?ev.target.closest('a.link,#aFaireLien,#aFaireCarteLien'):null;if(!a||ev.defaultPrevented||ev.button!==0||ev.ctrlKey||ev.metaKey||ev.shiftKey||a.classList.contains('chargement'))return;
+  document.addEventListener('click',function(ev){var a=ev.target&&ev.target.closest?ev.target.closest('a.link,#aFaireLien,#aFaireCarteLien,#aFaireSigLien'):null;if(!a||ev.defaultPrevented||ev.button!==0||ev.ctrlKey||ev.metaKey||ev.shiftKey||a.classList.contains('chargement'))return;
     a.classList.add('chargement');a.setAttribute('aria-busy','true');var sp=document.createElement('span');sp.className='spin lien728';sp.setAttribute('aria-hidden','true');a.insertBefore(sp,a.firstChild);
     setTimeout(function(){fin(a);},a.target==='_blank'?3000:30000);});
   window.addEventListener('pageshow',function(){Array.prototype.forEach.call(document.querySelectorAll('.chargement'),fin);});})();

@@ -1,5 +1,12 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 1er décembre 2026 — DEV745 : liste des conventions non signées par le proviseur
+
+- Nouvelle page administrateur `?page=conventions-non-signees-pfmp` (`Conventions_Non_Signees_DEV745.html`, même Web App) : conventions enregistrées pas encore signées (élève, classe, période, entreprise, numéro), filtre pendant la frappe, case « Convention signée » (même enregistrement que le tableau de suivi, DEV744) ; états chargement, vide, erreur, délai.
+- Avertissements avec lien vers la liste : rubrique « Conventions — signature du proviseur » du bandeau « À faire » de l'accueil de l'administration (et lien permanent dans les outils), et bandeau en tête du générateur d'ordres de mission.
+- Ordres de mission : aucune exclusion ajoutée (décision du 1er décembre 2026) ; seules les conventions interrompues ou annulées restent exclues, pour ne pas rééditer les ordres au fil des signatures.
+- Route ajoutée au contrôle de publication. Tests : `tests/run-dev745-tests.js` (7).
+
 ## Mise à jour du 1er décembre 2026 — DEV744 : convention signée par le proviseur
 
 - Tableau de suivi (`Suivi_Enseignants_DEV576.html`, visible par les professeurs) : toute convention avec entreprise (statut « Convention enregistrée » ou P.dif en entreprise) porte « ⏳ En attente de signature du proviseur » jusqu'à ce que l'administration coche « Convention signée » ; elle porte alors « ✔ Convention signée par le proviseur le … ». La mention figure aussi dans l'export PDF/Excel.

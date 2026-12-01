@@ -36,11 +36,13 @@ test('cartographie : tout est placé → rien à signaler ; huit classes au plus
 /* ---------- page d'accueil ---------- */
 const h = read('apps-script/Admin_PFMP.html');
 function bandeau(reponses) {
-  const el = {}; ['aFaireV694', 'aFaireEleves', 'aFaireCarte', 'aFaireTexte', 'aFaireCarteTexte'].forEach(id => { el[id] = { id, hidden: true, innerHTML: '' }; });
+  const el = {}; ['aFaireV694', 'aFaireEleves', 'aFaireCarte', 'aFaireTexte', 'aFaireCarteTexte', 'aFaireSignatures', 'aFaireSigTexte'].forEach(id => { el[id] = { id, hidden: true, innerHTML: '' }; });
   const k = { document: { getElementById: id => el[id], createElement: () => { let t = ''; return { set textContent(v) { t = String(v); }, get innerHTML() { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); } }; }, addEventListener() {}, querySelectorAll: () => [] },
     window: { addEventListener() {} }, setTimeout, Array, String };
   k.google = { script: { get run() { const hd = {}; const r = { withSuccessHandler(f) { hd.ok = f; return r; }, withFailureHandler(f) { hd.ko = f; return r; },
-    EUC_DEV694_aFaire() { reponses.eleves(hd); }, EUC_DEV728_aFaireCartographie() { reponses.carte(hd); } }; return r; } } };
+    EUC_DEV694_aFaire() { reponses.eleves(hd); }, EUC_DEV728_aFaireCartographie() { reponses.carte(hd); },
+    /* DEV745 : rubrique « signature du proviseur » (rien à signer par défaut). */
+    EUC_DEV745_compter() { (reponses.signatures || (x => x.ok({ total: 0 })))(hd); } }; return r; } } };
   k.window.google = k.google;
   const src = h.slice(h.indexOf('/* DEV694 / DEV728'), h.indexOf('</script>', h.indexOf('/* DEV694 / DEV728')));
   vm.createContext(k); vm.runInContext(src, k); return el;
@@ -55,6 +57,9 @@ test('bandeau : une ligne par rubrique avec son lien ; bandeau masqué si aucune
   el = bandeau({ eleves: hd => hd.ko(new Error('x')), carte: hd => hd.ok({ total: 0 }) });
   assert.strictEqual(el.aFaireV694.hidden, true);
   assert.ok(h.includes('<a id="aFaireCarteLien" target="_top" href="<?= adminBase ?>?page=geocodage-pfmp-admin">'), 'lien sans adresse en dur');
+  el = bandeau({ eleves: hd => hd.ok({ points: [] }), carte: hd => hd.ok({ total: 0 }), signatures: hd => hd.ok({ total: 3, classes: [{ classe: '1ZZA', nombre: 3 }] }) });
+  assert.strictEqual(el.aFaireV694.hidden, false); assert.strictEqual(el.aFaireSignatures.hidden, false);
+  assert.ok(/<b>3<\/b> conventions pas encore signées par le proviseur — 1ZZA : 3/.test(el.aFaireSigTexte.innerHTML));
 });
 
 test('effectifs : accordéon replié, calcul seulement à l’ouverture ou sur « Mettre à jour », bouton désactivé avec spinner et délai borné', () => {

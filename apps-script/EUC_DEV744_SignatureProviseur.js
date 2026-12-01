@@ -52,3 +52,49 @@ function EUC_DEV744_signer(q) {
     return { ok: true, signee: q.signee === true, le: le };
   } finally { lock.releaseLock(); }
 }
+
+/* ---------- DEV745 : liste des conventions non signées par le proviseur (administration) ---------- */
+var EUC_DEV745_PAGE_ = 'conventions-non-signees-pfmp';
+/* Lignes « en attente de signature » du tableau de suivi (calcul pur, après EUC_DEV744_appliquer_). */
+function EUC_DEV745_lignes_(vue) {
+  var out = [];
+  (vue && vue.classes || []).forEach(function(c) {
+    (c.periodes || []).forEach(function(p) {
+      (c.eleves || []).forEach(function(e) {
+        var l = (p.lignes || {})[e[0]];
+        if (!l || l[7] !== '') return;
+        var f = l[1] >= 0 ? (vue.fiches || [])[l[1]] || {} : {};
+        out.push({ classeId: c.id, classe: c.nom, periodeId: p.id, periode: p.libelle, debut: p.debut, eleveId: e[0], eleve: e[1],
+          entreprise: EUC_DEV744_t_(f.entreprise), numero: EUC_DEV744_t_(f.numero), enregistreLe: EUC_DEV744_t_(f.enregistreLe) });
+      });
+    });
+  });
+  return out.sort(function(a, b) { return String(a.debut).localeCompare(String(b.debut)) || a.classe.localeCompare(b.classe, 'fr') || a.eleve.localeCompare(b.eleve, 'fr'); });
+}
+function EUC_DEV745_admin_() {
+  var ctx = typeof EUC_V156_contexteAdmin_ === 'function' ? EUC_V156_contexteAdmin_() : null;
+  if (!ctx) throw new Error('Accès administrateur requis.');
+}
+function EUC_DEV745_calculer_() {
+  var vue = EUC_SUIVI2_vueEnseignants_(EUC_SUIVI2_modele_(''));
+  EUC_DEV744_appliquer_(vue, EUC_DEV744_lireTout_());
+  return { annee: vue.annee, lignes: EUC_DEV745_lignes_(vue) };
+}
+function EUC_DEV745_lien_() {
+  var base = ''; try { base = typeof EUC_RELEASE_serviceBase_ === 'function' ? EUC_RELEASE_serviceBase_() : ''; } catch (e) { base = ''; }
+  return base + '?page=' + EUC_DEV745_PAGE_;
+}
+function EUC_DEV745_lister() { EUC_DEV745_admin_(); var r = EUC_DEV745_calculer_(); return { ok: true, annee: r.annee, lignes: r.lignes }; }
+/* Avertissement (accueil de l'administration, ordres de mission) : nombre et lien ; filtrable par classe et période. */
+function EUC_DEV745_compter(q) {
+  EUC_DEV745_admin_(); q = q || {};
+  var l = EUC_DEV745_calculer_().lignes.filter(function(x) { return (!Number(q.classeId) || Number(x.classeId) === Number(q.classeId)) && (!Number(q.periodeId) || Number(x.periodeId) === Number(q.periodeId)); });
+  var classes = {}; l.forEach(function(x) { classes[x.classe] = (classes[x.classe] || 0) + 1; });
+  return { ok: true, total: l.length, classes: Object.keys(classes).sort(function(a, b) { return a.localeCompare(b, 'fr'); }).map(function(k) { return { classe: k, nombre: classes[k] }; }), lien: EUC_DEV745_lien_() };
+}
+function EUC_DEV745_afficher(e) {
+  EUC_DEV745_admin_();
+  var t = HtmlService.createTemplateFromFile('Conventions_Non_Signees_DEV745');
+  t.adminBase = typeof EUC_RELEASE_serviceBase_ === 'function' ? EUC_RELEASE_serviceBase_() : '';
+  return t.evaluate().setTitle('Conventions non signées — PFMP').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
