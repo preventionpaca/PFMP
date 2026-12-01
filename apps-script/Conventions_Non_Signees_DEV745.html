@@ -22,10 +22,17 @@ th{font-size:12px;color:var(--gris)}
 .signee{color:var(--vert);font-weight:700}
 .erreur{color:var(--rouge);font-weight:700}
 label.case{cursor:pointer;white-space:nowrap}
+details.classe{border:1px solid var(--bord);border-radius:10px;margin:8px 0;background:#fff}
+details.classe>summary{cursor:pointer;padding:10px 12px;font-weight:700;list-style:revert}
+details.classe>summary .compte{color:var(--attente);font-weight:700;margin-left:6px}
+.outils{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 12px 10px}
+button.valider{background:var(--vert);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;font:inherit}
+button.valider:disabled{opacity:.6;cursor:wait}
+.corps{padding:0 12px 12px}
 .spin{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:tour .7s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes tour{to{transform:rotate(360deg)}}
 .tableau{overflow-x:auto}
-@media (max-width:640px){main{padding:10px}th:nth-child(4),td:nth-child(4){display:none}}
+@media (max-width:640px){main{padding:10px}th:nth-child(5),td:nth-child(5){display:none}}
 </style>
 </head>
 <body>
@@ -38,34 +45,50 @@ label.case{cursor:pointer;white-space:nowrap}
 <section class="carte">
   <input type="search" id="recherche" placeholder="Filtrer : élève, classe, entreprise, numéro…" aria-label="Filtrer la liste">
   <p id="etat" role="status"><span class="spin" aria-hidden="true"></span>Chargement de la liste…</p>
-  <div class="tableau"><table id="table" hidden><thead><tr><th>Élève</th><th>Classe / période</th><th>Entreprise</th><th>Convention</th><th>Signature du proviseur</th></tr></thead><tbody id="lignes"></tbody></table></div>
+  <p class="petit">Ouvrez une classe, cochez les conventions dont la version papier est signée (« Tout cocher » puis décochez celles qui posent problème), puis cliquez « Valider les signatures ». Seuls les élèves cochés sont validés ; les autres restent dans la liste.</p>
+  <div id="classes"></div>
 </section>
 </main>
 <script>
-/* DEV745 : liste des conventions en attente de signature ; case « Convention signée » (même enregistrement que le tableau de suivi, DEV744). */
-var $=function(id){return document.getElementById(id);},L=[],SIGNEES={};
+/* DEV745 / DEV746 : conventions en attente de signature, en accordéon par classe ; cases de sélection,
+ * « Tout cocher », puis « Valider les signatures » : seules les lignes cochées sont enregistrées (DEV746_signerLot). */
+var $=function(id){return document.getElementById(id);},L=[],OUVERTES={},COCHEES={};
 function esc(v){var d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML;}
 function dfr(iso){iso=String(iso||'');return /^\d{4}-\d{2}-\d{2}/.test(iso)?iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4):'';}
 function norm(v){return String(v||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
 function cle(x){return x.classeId+'_'+x.periodeId+'_'+x.eleveId;}
+function groupes(liste){var g={},ordre=[];liste.forEach(function(x){if(!g[x.classe]){g[x.classe]=[];ordre.push(x.classe);}g[x.classe].push(x);});
+  return ordre.sort(function(a,b){return a.localeCompare(b,'fr');}).map(function(k,i){return{nom:k,id:'g'+i,lignes:g[k]};});}
 function dessiner(){
   var q=norm($('recherche').value).trim(),vus=L.filter(function(x){return !q||norm([x.eleve,x.classe,x.periode,x.entreprise,x.numero].join(' ')).indexOf(q)>=0;});
-  var reste=L.filter(function(x){return !SIGNEES[cle(x)];}).length;
-  $('etat').textContent=!L.length?'Toutes les conventions enregistrées sont signées par le proviseur.':reste+' convention(s) en attente de signature'+(q?' — recherche : '+vus.length+' résultat(s)':'')+'.';
-  $('table').hidden=!vus.length;
-  $('lignes').innerHTML=vus.map(function(x){var k=cle(x),s=SIGNEES[k];
-    return '<tr><td><b>'+esc(x.eleve)+'</b></td><td>'+esc(x.classe)+'<span class="petit">'+esc(x.periode)+'</span></td><td>'+esc(x.entreprise||'—')+'</td><td>'+esc(x.numero||'—')+(x.enregistreLe?'<span class="petit">Enregistrée le '+esc(dfr(x.enregistreLe))+'</span>':'')+'</td>'+
-      '<td><span class="'+(s?'signee':'attente')+'" data-etat="'+k+'">'+(s?'✔ Signée le '+esc(dfr(s)):'⏳ En attente')+'</span><br><label class="case"><input type="checkbox" data-k="'+k+'"'+(s?' checked':'')+'> Convention signée</label><span class="petit" data-msg="'+k+'" role="status"></span></td></tr>';}).join('');
-  Array.prototype.forEach.call(document.querySelectorAll('#lignes input[type=checkbox]'),function(c){c.onchange=function(){signer(c);};});
+  $('etat').textContent=!L.length?'Toutes les conventions enregistrées sont signées par le proviseur.':L.length+' convention(s) en attente de signature'+(q?' — recherche : '+vus.length+' résultat(s)':'')+'.';
+  var G=groupes(vus);
+  $('classes').innerHTML=G.map(function(g){var n=g.lignes.filter(function(x){return COCHEES[cle(x)];}).length,ouverte=OUVERTES[g.nom]||(q&&G.length<=3);
+    return '<details class="classe" data-classe="'+esc(g.nom)+'"'+(ouverte?' open':'')+'><summary>'+esc(g.nom)+'<span class="compte">'+g.lignes.length+' en attente</span></summary>'+
+      '<div class="outils"><label class="case"><input type="checkbox" class="tout" data-g="'+g.id+'"'+(n&&n===g.lignes.length?' checked':'')+'> Tout cocher</label>'+
+      '<button type="button" class="valider" data-g="'+g.id+'"'+(n?'':' disabled')+'>Valider les signatures ('+n+')</button><span class="petit" data-msg="'+g.id+'" role="status"></span></div>'+
+      '<div class="corps tableau"><table><thead><tr><th></th><th>Élève</th><th>Période</th><th>Entreprise</th><th>Convention</th></tr></thead><tbody>'+
+      g.lignes.map(function(x){var k=cle(x);return '<tr><td><input type="checkbox" class="sel" data-k="'+k+'" data-g="'+g.id+'" aria-label="Convention signée : '+esc(x.eleve)+'"'+(COCHEES[k]?' checked':'')+'></td><td><b>'+esc(x.eleve)+'</b></td><td>'+esc(x.periode)+'</td><td>'+esc(x.entreprise||'—')+'</td><td>'+esc(x.numero||'—')+(x.enregistreLe?'<span class="petit">Enregistrée le '+esc(dfr(x.enregistreLe))+'</span>':'')+'</td></tr>';}).join('')+
+      '</tbody></table></div></details>';}).join('');
+  var parId={};G.forEach(function(g){parId[g.id]=g;});
+  Array.prototype.forEach.call(document.querySelectorAll('details.classe'),function(d){d.ontoggle=function(){OUVERTES[d.dataset.classe]=d.open;};});
+  Array.prototype.forEach.call(document.querySelectorAll('input.sel'),function(c){c.onchange=function(){if(c.checked)COCHEES[c.dataset.k]=true;else delete COCHEES[c.dataset.k];majOutils(parId[c.dataset.g]);};});
+  Array.prototype.forEach.call(document.querySelectorAll('input.tout'),function(c){c.onchange=function(){var g=parId[c.dataset.g];g.lignes.forEach(function(x){if(c.checked)COCHEES[cle(x)]=true;else delete COCHEES[cle(x)];});
+    Array.prototype.forEach.call(document.querySelectorAll('input.sel[data-g="'+g.id+'"]'),function(s){s.checked=c.checked;});majOutils(g);};});
+  Array.prototype.forEach.call(document.querySelectorAll('button.valider'),function(b){b.onclick=function(){valider(b,parId[b.dataset.g]);};});
 }
-/* Case désactivée avec indicateur pendant l'enregistrement ; état initial rétabli en erreur ou délai dépassé. */
-function signer(c){
-  var k=c.dataset.k,x=L.filter(function(y){return cle(y)===k;})[0],voulu=c.checked,msg=document.querySelector('[data-msg="'+k+'"]'),fini=false;if(!x)return;
-  c.disabled=true;msg.innerHTML='<span class="spin" aria-hidden="true"></span>Enregistrement…';
-  var fin=function(){fini=true;clearTimeout(t);c.disabled=false;},ko=function(e){c.checked=!voulu;msg.innerHTML='<span class="erreur">Erreur : '+esc(e&&e.message||e)+'</span>';},
-    t=setTimeout(function(){if(fini)return;fin();ko({message:'délai dépassé : rechargez la page pour vérifier.'});},60000);
-  google.script.run.withSuccessHandler(function(r){if(fini)return;fin();if(r&&r.signee)SIGNEES[k]=r.le;else delete SIGNEES[k];dessiner();var m=document.querySelector('[data-msg="'+k+'"]');if(m)m.textContent='Enregistré ✓';})
-    .withFailureHandler(function(e){if(fini)return;fin();ko(e);}).EUC_DEV744_signer({classeId:x.classeId,periodeId:x.periodeId,eleveId:x.eleveId,numero:x.numero,signee:voulu});
+function majOutils(g){var n=g.lignes.filter(function(x){return COCHEES[cle(x)];}).length,b=document.querySelector('button.valider[data-g="'+g.id+'"]'),t=document.querySelector('input.tout[data-g="'+g.id+'"]');
+  if(b&&!b.classList.contains('busy')){b.disabled=!n;b.textContent='Valider les signatures ('+n+')';}if(t)t.checked=!!n&&n===g.lignes.length;}
+/* Bouton désactivé avec indicateur pendant l'enregistrement ; état initial rétabli en erreur ou délai dépassé. */
+function valider(b,g){
+  var choix=g.lignes.filter(function(x){return COCHEES[cle(x)];}),msg=document.querySelector('[data-msg="'+g.id+'"]'),fini=false,lib=b.textContent;if(!choix.length||b.disabled)return;
+  b.disabled=true;b.classList.add('busy');b.innerHTML='<span class="spin" aria-hidden="true"></span>Validation…';msg.textContent='';
+  var fin=function(){fini=true;clearTimeout(t);b.classList.remove('busy');b.disabled=false;b.textContent=lib;},
+    t=setTimeout(function(){if(fini)return;fin();msg.innerHTML='<span class="erreur">Délai dépassé : rechargez la page pour vérifier.</span>';},90000);
+  google.script.run.withSuccessHandler(function(r){if(fini)return;fin();var faits={};choix.forEach(function(x){faits[cle(x)]=true;delete COCHEES[cle(x)];});
+      L=L.filter(function(x){return !faits[cle(x)];});dessiner();$('etat').textContent=(r&&r.signees||choix.length)+' signature(s) enregistrée(s) pour '+g.nom+'. '+$('etat').textContent;})
+    .withFailureHandler(function(e){if(fini)return;fin();msg.innerHTML='<span class="erreur">Erreur : '+esc(e&&e.message||e)+'</span>';})
+    .EUC_DEV746_signerLot({lignes:choix.map(function(x){return{classeId:x.classeId,periodeId:x.periodeId,eleveId:x.eleveId,numero:x.numero};})});
 }
 $('recherche').oninput=dessiner;
 (function charger(){

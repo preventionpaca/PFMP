@@ -32,11 +32,11 @@ test('réservé à l’administration',()=>{admin=null;assert.throws(()=>c.EUC_D
 test('route administrateur déclarée et contrôlée à chaque publication',()=>{
   assert.match(read('apps-script/EUC_PFMP_DEV481_AdminRoutes.js'),/case 'conventions-non-signees-pfmp':\n      return EUC_DEV745_afficher\(e\);/);
   assert.match(read('scripts/pfmp-release-config.json'),/"page": "conventions-non-signees-pfmp", "scope": "admin", "expected": "Conventions non signées par le proviseur"/);});
-test('page : chargement, vide, erreur, délai ; case protégée (désactivée, indicateur, retour en erreur) ; filtre ; Accueil PFMP par jeton',()=>{
+test('page : chargement, vide, erreur, délai ; filtre ; Accueil PFMP par jeton',()=>{
   const h=read('apps-script/Conventions_Non_Signees_DEV745.html');
   assert.ok(h.includes('Chargement de la liste…')&&h.includes('Toutes les conventions enregistrées sont signées par le proviseur.')&&h.includes('Délai dépassé')&&h.includes('.EUC_DEV745_lister()'));
-  const f=h.slice(h.indexOf('function signer'),h.indexOf("$('recherche').oninput"));
-  assert.ok(f.includes('c.disabled=true')&&f.includes('class="spin"')&&f.includes('setTimeout')&&f.includes('c.checked=!voulu')&&f.includes('.EUC_DEV744_signer('));
+  /* DEV746 : la page valide par lot (accordéon par classe) : vérifié dans run-dev746-tests.js. */
+  assert.ok(h.includes('.EUC_DEV746_signerLot('));
   assert.ok(h.includes('href="__LIEN_ACCUEIL__">Accueil PFMP</a>'));assert.ok(!/https?:\/\/[a-z.-]*lycee-les-eucalyptus/.test(h));});
 test('avertissements : accueil de l’administration (rubrique « À faire » et lien) et ordres de mission (sans exclure personne)',()=>{
   const a=read('apps-script/Admin_PFMP.html');

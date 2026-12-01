@@ -1,5 +1,10 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 1er décembre 2026 — DEV746 : signatures validées par classe
+
+- Page « Conventions non signées par le proviseur » : un accordéon par classe (nombre en attente), « Tout cocher » puis décocher les cas à problème, bouton « Valider les signatures (n) » ; seules les lignes cochées sont enregistrées (`EUC_DEV746_signerLot`, administration, verrou, 500 lignes au plus), puis retirées de la liste ; les autres restent. Les cases de la page ne sont plus enregistrées une à une ; la case du tableau de suivi (DEV744) reste immédiate.
+- Tests : `tests/run-dev746-tests.js` (5).
+
 ## Mise à jour du 1er décembre 2026 — DEV745 : liste des conventions non signées par le proviseur
 
 - Nouvelle page administrateur `?page=conventions-non-signees-pfmp` (`Conventions_Non_Signees_DEV745.html`, même Web App) : conventions enregistrées pas encore signées (élève, classe, période, entreprise, numéro), filtre pendant la frappe, case « Convention signée » (même enregistrement que le tableau de suivi, DEV744) ; états chargement, vide, erreur, délai.

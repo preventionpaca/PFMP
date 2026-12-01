@@ -98,3 +98,23 @@ function EUC_DEV745_afficher(e) {
   t.adminBase = typeof EUC_RELEASE_serviceBase_ === 'function' ? EUC_RELEASE_serviceBase_() : '';
   return t.evaluate().setTitle('Conventions non signées — PFMP').addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
+/* DEV746 : validation groupée (accordéon par classe) : seules les lignes cochées et envoyées sont signées. */
+function EUC_DEV746_signerLot(q) {
+  q = q || {};
+  var ctx = typeof EUC_V156_contexteAdmin_ === 'function' ? EUC_V156_contexteAdmin_() : null;
+  if (!ctx) throw new Error('Accès administrateur requis.');
+  var lignes = (q.lignes || []).filter(function(x) { return x && Number(x.classeId) && Number(x.periodeId) && Number(x.eleveId); });
+  if (!lignes.length) throw new Error('Cochez au moins un élève.');
+  if (lignes.length > 500) throw new Error('Trop d’élèves en une fois : validez classe par classe.');
+  var lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) throw new Error('Enregistrement occupé : réessayez dans un instant.');
+  try {
+    var p = PropertiesService.getScriptProperties(), le = Utilities.formatDate(new Date(), 'Europe/Paris', 'yyyy-MM-dd'), par = EUC_DEV744_t_(ctx.email).split('@')[0].slice(0, 40), cartes = {};
+    lignes.forEach(function(x) {
+      var cle = EUC_DEV744_cle_(x.classeId, x.periodeId);
+      if (!cartes[cle]) { try { cartes[cle] = JSON.parse(p.getProperty(cle) || '{}') || {}; } catch (e) { cartes[cle] = {}; } }
+      cartes[cle][Number(x.eleveId)] = [EUC_DEV744_t_(x.numero).slice(0, 60), le, par];
+    });
+    Object.keys(cartes).forEach(function(cle) { p.setProperty(cle, JSON.stringify(cartes[cle])); });
+    return { ok: true, signees: lignes.length, le: le };
+  } finally { lock.releaseLock(); }
+}
