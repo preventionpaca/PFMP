@@ -41,7 +41,10 @@ test('le catalogue global réutilise les caches familiaux et conserve les classe
 });
 test('le chargement ciblé des missions réutilise le même catalogue normalisé',()=>{
   assert.doesNotMatch(server,/EUC_DEV190G1_fastFamilyIndex\(\{annee:y,famille:family\}\)/);
-  assert.match(server,/function EUC_DEV440_missionTargets_\(q\)\{\s*return EUC_DEV368_targets\(q\|\|\{\}\);/);
+  /* DEV748 : le regroupement de classes passe aussi par le même catalogue (EUC_DEV368_targets). */
+  const f472=server.slice(server.indexOf('function EUC_DEV440_missionTargets_(q){'),server.indexOf('function EUC_DEV440_cacheGroup_'));
+  assert.match(f472,/^function EUC_DEV440_missionTargets_\(q\)\{\s*q=q\|\|\{\};/);
+  assert.match(f472,/return EUC_DEV748_filtrerCibles_\(EUC_DEV368_targets\(/);assert.match(f472,/return EUC_DEV368_targets\(q\);\s*\}/);
 });
 test('un seul modèle est marqué par défaut et le standard est protégé',()=>{
   const store={EUC_DEV436_MISSION_MODELS:JSON.stringify([{id:'modele-test',label:'Mon modèle',famille:'TOUS',documentId:'doc',defaut:true}])};

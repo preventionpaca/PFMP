@@ -1,5 +1,11 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 3 décembre 2026 — DEV748 et DEV749 : ordres de mission regroupés, dates décalées
+
+- DEV748 : case « Regrouper plusieurs classes » dans le générateur d'ordres de mission ; les classes cochées (ex. 1MELEC et 1MELEC2) donnent un seul ordre par professeur et par dates de période (`EUC_DEV748_regrouper_`) : classes listées « 1MELEC / 1MELEC2 », élève suivi de sa classe entre parenthèses, transport toujours enregistré sur la classe et la période de l'élève ; lien « Mes visites » non proposé sur un ordre regroupé (il reste par classe). Sans la case, rien ne change.
+- DEV749 : élèves en départ retardé ou fin prolongée (dates de la fiche du suivi) : « Début décalé : … » / « Fin prolongée : … » sous leur nom (page, PDF, récapitulatif), période de mission élargie pour couvrir ces dates ; le regroupement se fait sur les dates officielles.
+- Tests : `tests/run-dev748-tests.js` (5), `tests/run-dev749-tests.js` (4).
+
 ## Mise à jour du 3 décembre 2026 — DEV747 : ordres de mission complets (conventions du formulaire en ligne)
 
 - Constat : en 1MELEC2, M. Esposito, affecté à 7 élèves, n'en avait que 3 dans son ordre de mission. Le générateur (`EUC_DEV374_missions`) et « Mes visites » (`EUC_DEV652_groupe_`) lisent l'ancien détail de classe, qui ne compte pas les conventions déclarées par le formulaire en ligne (PFMP-2026-S…) ; seuls les élèves saisis par JotForm sortaient. Tous les professeurs étaient concernés.

@@ -102,7 +102,10 @@ test('page « Mes visites », route, suivi', () => {
   assert.match(read('apps-script/Suivi_Enseignants_DEV576.html'), /f\.lieuPar\?'<br><span/);
 });
 test('page Ordres de mission : lien « Mes visites » de chaque groupe', () => {
-  assert.match(read('apps-script/EUC_PFMP_DEV370_AdminTools.js'), /groups\.forEach\(function\(group\)\{if\(typeof EUC_DEV652_lienGroupe_==='function'\)group\.lienVisites=EUC_DEV652_lienGroupe_\(q,group\);\}\);\n  groups\.forEach\(function\(group\)\{group\.pdfToken=/);
+  /* Lien calculé avant la mise en cache du groupe (DEV749 et DEV748 s'intercalent : dates puis regroupement, lien vidé sur un regroupement). */
+  { const s652 = read('apps-script/EUC_PFMP_DEV370_AdminTools.js'), i652 = s652.indexOf("groups.forEach(function(group){if(typeof EUC_DEV652_lienGroupe_==='function')group.lienVisites=EUC_DEV652_lienGroupe_(q,group);});"), j652 = s652.indexOf('groups.forEach(function(group){group.pdfToken=');
+    assert.ok(i652 > 0 && j652 > i652, 'lien « Mes visites » calculé avant la mise en cache');
+    assert.ok(!/group\.lienVisites\s*=/.test(s652.slice(i652 + 120, j652)), 'aucun lien modifié entre les deux sur un groupe non regroupé'); }
   assert.match(read('apps-script/Ordres_Mission_PFMP_V368.html'), /\(g\.lienVisites\?'<a class="badge" target="_blank" rel="noopener" href="'\+esc\(g\.lienVisites\)\+'"[^>]*>Mes visites ↗<\/a>':''\)/);
 });
 console.log(n + ' tests DEV652 réussis.');

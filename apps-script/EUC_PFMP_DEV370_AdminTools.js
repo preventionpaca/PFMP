@@ -280,6 +280,10 @@ function EUC_DEV374_missions(q){
   var groups=Object.keys(g).map(function(k){return g[k]});
   /* DEV652 : lien « Mes visites » du professeur, affiché dans la page Ordres de mission. */
   groups.forEach(function(group){if(typeof EUC_DEV652_lienGroupe_==='function')group.lienVisites=EUC_DEV652_lienGroupe_(q,group);});
+  /* DEV749 : départs retardés et fins prolongées : dates de l'élève et période de mission élargie. */
+  try{if(typeof EUC_DEV749_annoter_==='function'){if(vue747===undefined)vue747=EUC_DEV747_vue_(EUC_DEV368_year(q&&q.annee));if(vue747)groups.forEach(function(group){EUC_DEV749_annoter_(vue747,group);});}}catch(e749){console.log('DEV749 : '+(e749&&e749.message||e749));}
+  /* DEV748 : un seul ordre par professeur pour les classes choisies (mêmes dates de période). */
+  if(q&&q.regrouper===true&&typeof EUC_DEV748_regrouper_==='function')groups=EUC_DEV748_regrouper_(groups);
   groups.forEach(function(group){group.pdfToken=EUC_DEV440_cacheGroup_(group)});
   return {ok:true,groups:groups,metrics:{transportMs:transportMs,targetsMs:targetsMs,detailMs:detailMs,totalMs:new Date().getTime()-started}};
 }
@@ -453,7 +457,10 @@ function EUC_DEV440_transportMap_(){
   return map;
 }
 function EUC_DEV440_missionTargets_(q){
-  return EUC_DEV368_targets(q||{});
+  q=q||{};
+  /* DEV748 : plusieurs classes choisies : toutes les cibles de l'année, limitées à ces classes. */
+  if(Array.isArray(q.classeIds)&&q.classeIds.length&&typeof EUC_DEV748_filtrerCibles_==='function')return EUC_DEV748_filtrerCibles_(EUC_DEV368_targets(Object.assign({},q,{classeId:0,periodeId:0})),q.classeIds);
+  return EUC_DEV368_targets(q);
 }
 function EUC_DEV440_cacheGroup_(group){
   try{
@@ -678,7 +685,7 @@ function EUC_DEV438_appendVisitRecap_(body,g){
   meta.setAlignment(DocumentApp.HorizontalAlignment.CENTER).setFontSize(8).setSpacingAfter(5);
   var rows=[['N°','Élève','Entreprise','Adresse','Contact\nentreprise','Contact\ntuteur','Date','Lieu de\ndépart','Heure\nd’arrivée','Nombre de\nkilomètres','Heure de\ndépart','Moyen de\ntransport']];
   /* DEV653 : visites saisies dans « Mes visites » : page 2 pré-remplie (procédure interne). */
-  (g.lignes||[]).forEach(function(x,i){var v=typeof EUC_DEV653_cellules_==='function'?EUC_DEV653_cellules_(x.visite)||{}:{};rows.push([String(i+1),x.eleve||'',x.entreprise||'',x.adresse||'',x.contactEntreprise||'',x.contactTuteur||'',v.date||'',v.depart||'',v.arrivee||'',v.km||'',v.departHeure||'',v.transport||x.transport||''])});
+  (g.lignes||[]).forEach(function(x,i){var v=typeof EUC_DEV653_cellules_==='function'?EUC_DEV653_cellules_(x.visite)||{}:{};rows.push([String(i+1),(x.eleve||'')+(x.dates?'\n'+x.dates:''),x.entreprise||'',x.adresse||'',x.contactEntreprise||'',x.contactTuteur||'',v.date||'',v.depart||'',v.arrivee||'',v.km||'',v.departHeure||'',v.transport||x.transport||''])});
   /* La zone utile A4 paysage mesure environ 794 pt. Le tableau historique
      reste à 630 pt, un espace de 9 pt (environ 3 mm) le sépare des 145 pt
      réservés aux signatures. */
@@ -744,7 +751,7 @@ function EUC_DEV436_pdfMission(q){
     EUC_DEV436_replace_(body,'DISCIPLINE',p.discipline||'Professeur');EUC_DEV436_replace_(body,'CLASSE',g.classe);
     EUC_DEV436_replace_(body,'PERIODE',g.periode);EUC_DEV436_replace_(body,'DEBUT',g.debut||'');EUC_DEV436_replace_(body,'FIN',g.fin||'');EUC_DEV436_replace_(body,'DATE',date);
     var range=body.findText('\\{\\{LISTE_ELEVES\\}\\}'),rows=[['Élève','Entreprise','Adresse','Transport']];
-    g.lignes.forEach(function(x){rows.push([x.eleve,x.entreprise||'',x.adresse||'',x.transport||''])});
+    g.lignes.forEach(function(x){rows.push([x.eleve+(x.dates?'\n'+x.dates:''),x.entreprise||'',x.adresse||'',x.transport||''])});
     if(range){var paragraph=range.getElement().getParent(),index=body.getChildIndex(paragraph);EUC_DEV436_replace_(body,'LISTE_ELEVES','');var inserted=EUC_DEV442_insertMissionTable_(body,index,rows),table=inserted.table;table.setBorderColor('#8fbdb3');for(var c=0;c<4;c++){table.getCell(0,c).setBackgroundColor('#e7f5f1').editAsText().setBold(true)}EUC_DEV438_compactMissionPage_(body,table,inserted.layout);EUC_DEV441_formatMissionSignature_(body)}
     else EUC_DEV436_replace_(body,'LISTE_ELEVES',g.lignes.map(function(x){return x.eleve}).join(' · '));
     if(kind==='PREVISIONNEL')EUC_DEV443_applyProvisionalWatermark_(body);

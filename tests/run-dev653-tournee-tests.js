@@ -82,7 +82,7 @@ test('page 2 pré-remplie : cellules, écart signalé, total', () => {
   assert.equal(k.EUC_DEV653_cellules_(J(k.EUC_DEV653_vue_({ Date_visite: '2026-11-26', Transport: 'Visioconférence', Km_retenus: 0, Km_calcules: 0 }))).km, 'visio');
   assert.equal(k.EUC_DEV653_totalKm_([{ visite: v }, { visite: null }, { visite: { transport: 'Véhicule personnel', km: 8 } }]), 23);
   const s = read('apps-script/EUC_PFMP_DEV370_AdminTools.js');
-  assert.match(s, /var v=typeof EUC_DEV653_cellules_==='function'\?EUC_DEV653_cellules_\(x\.visite\)\|\|\{\}:\{\};rows\.push\(\[String\(i\+1\),x\.eleve\|\|'',x\.entreprise\|\|'',x\.adresse\|\|'',x\.contactEntreprise\|\|'',x\.contactTuteur\|\|'',v\.date\|\|'',v\.depart\|\|'',v\.arrivee\|\|'',v\.km\|\|'',v\.departHeure\|\|'',v\.transport\|\|x\.transport\|\|''\]\)/);
+  assert.match(s, /var v=typeof EUC_DEV653_cellules_==='function'\?EUC_DEV653_cellules_\(x\.visite\)\|\|\{\}:\{\};rows\.push\(\[String\(i\+1\),\(x\.eleve\|\|''\)\+\(x\.dates\?'\\n'\+x\.dates:''\),x\.entreprise\|\|'',x\.adresse\|\|'',x\.contactEntreprise\|\|'',x\.contactTuteur\|\|'',v\.date\|\|'',v\.depart\|\|'',v\.arrivee\|\|'',v\.km\|\|'',v\.departHeure\|\|'',v\.transport\|\|x\.transport\|\|''\]\)/);
   assert.match(s, /Total des kilomètres déclarés : '\+EUC_DEV653_totalKm_\(g\.lignes\)/);
   assert.match(read('apps-script/EUC_DEV652_MesVisites.js'), /lignes\.forEach\(function\(l, i\) \{ l\.numero = i \+ 1; l\.visite = /);
 });
