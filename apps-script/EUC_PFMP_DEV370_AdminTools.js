@@ -244,7 +244,7 @@ function EUC_DEV374_missionDetail_(y,f,c,p){
 }
 function EUC_DEV374_missions(q){
   var started=new Date().getTime();EUC_DEV368_admin();var t0=new Date().getTime(),tm=EUC_DEV368_mapTransport(),transportMs=new Date().getTime()-t0,g={};
-  t0=new Date().getTime();var targets=EUC_DEV440_missionTargets_(q),targetsMs=new Date().getTime()-t0,detailMs=0;
+  t0=new Date().getTime();var targets=EUC_DEV440_missionTargets_(q),targetsMs=new Date().getTime()-t0,detailMs=0;var vue747;
   targets.forEach(function(t){
     var detailStarted=new Date().getTime();
     var d=EUC_DEV374_missionDetail_(t.annee,t.famille,t.classeId,t.periode.id);
@@ -261,7 +261,22 @@ function EUC_DEV374_missions(q){
       var mk=t.annee+'|'+t.classeId+'|'+t.periode.id+'|'+EUC_DEV368_n(x.eleveId);
       g[k].lignes.push(EUC_DEV440_missionLine_(x,tm[mk]?tm[mk].mode:''));
     });
+    /* DEV747 : élèves présents dans le tableau de suivi (conventions du formulaire en ligne) mais absents de l'ancien détail. */
+    try{
+      if(typeof EUC_DEV747_manquants_==='function'){
+        if(vue747===undefined)vue747=EUC_DEV747_vue_(t.annee);
+        var presents={};(d.lignes||[]).forEach(function(x){presents[EUC_DEV368_n(x.eleveId)]=true;});
+        if(vue747)EUC_DEV747_manquants_(vue747,t.classeId,t.periode.id,t.periode.libelle,presents).forEach(function(m){
+          var k=m.professeur+'|'+t.classeId+'|'+t.periode.id;
+          if(!g[k])g[k]={key:k,famille:t.famille,professeur:m.professeur,classeId:t.classeId,classe:t.classe,periodeId:t.periode.id,periode:t.periode.libelle,debut:t.periode.debut,fin:t.periode.fin,lignes:[]};
+          var mk=t.annee+'|'+t.classeId+'|'+t.periode.id+'|'+m.ligne.eleveId;
+          g[k].lignes.push(EUC_DEV440_missionLine_(m.ligne,tm[mk]?tm[mk].mode:''));
+        });
+      }
+    }catch(e747){console.log('DEV747 : '+(e747&&e747.message||e747));}
   });
+  /* DEV747 : élèves rangés par ordre alphabétique dans chaque ordre de mission. */
+  Object.keys(g).forEach(function(k){g[k].lignes.sort(function(a,b){return String(a.eleve).localeCompare(String(b.eleve),'fr');});});
   var groups=Object.keys(g).map(function(k){return g[k]});
   /* DEV652 : lien « Mes visites » du professeur, affiché dans la page Ordres de mission. */
   groups.forEach(function(group){if(typeof EUC_DEV652_lienGroupe_==='function')group.lienVisites=EUC_DEV652_lienGroupe_(q,group);});

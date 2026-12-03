@@ -1,5 +1,11 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 3 décembre 2026 — DEV747 : ordres de mission complets (conventions du formulaire en ligne)
+
+- Constat : en 1MELEC2, M. Esposito, affecté à 7 élèves, n'en avait que 3 dans son ordre de mission. Le générateur (`EUC_DEV374_missions`) et « Mes visites » (`EUC_DEV652_groupe_`) lisent l'ancien détail de classe, qui ne compte pas les conventions déclarées par le formulaire en ligne (PFMP-2026-S…) ; seuls les élèves saisis par JotForm sortaient. Tous les professeurs étaient concernés.
+- Correction (`EUC_DEV747_MissionsDepots.js`) : pour chaque classe et période, les élèves qui ont dans le tableau de suivi (moteur SUIVI2) une convention avec entreprise ou un contrat et un professeur visiteur, mais qui manquent dans l'ancien détail, sont ajoutés au groupe de ce professeur (entreprise, siège, lieu de stage, contacts, transport enregistré). Les lignes de l'ancien détail sont inchangées ; élèves rangés par ordre alphabétique ; une panne du suivi laisse l'ancien comportement.
+- Tests : `tests/run-dev747-tests.js` (5).
+
 ## Mise à jour du 1er décembre 2026 — DEV746 : signatures validées par classe
 
 - Page « Conventions non signées par le proviseur » : un accordéon par classe (nombre en attente), « Tout cocher » puis décocher les cas à problème, bouton « Valider les signatures (n) » ; seules les lignes cochées sont enregistrées (`EUC_DEV746_signerLot`, administration, verrou, 500 lignes au plus), puis retirées de la liste ; les autres restent. Les cases de la page ne sont plus enregistrées une à une ; la case du tableau de suivi (DEV744) reste immédiate.

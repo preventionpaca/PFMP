@@ -69,6 +69,19 @@ function EUC_DEV652_groupe_(j) {
     var mk = j.annee + '|' + j.classeId + '|' + j.periodeId + '|' + (Number(x.eleveId) || 0);
     lignes.push(EUC_DEV652_ligne_(EUC_DEV440_missionLine_(x, tm[mk] ? tm[mk].mode : ''), conv[Number(x.eleveId) || 0]));
   });
+  /* DEV747 : élèves du professeur présents dans le tableau de suivi (formulaire en ligne) mais absents de l'ancien détail. */
+  try {
+    if (typeof EUC_DEV747_manquants_ === 'function') {
+      var presents = {}; (d.lignes || []).forEach(function(x) { presents[Number(x.eleveId) || 0] = true; });
+      var vue = EUC_DEV747_vue_(j.annee);
+      if (vue) EUC_DEV747_manquants_(vue, j.classeId, j.periodeId, EUC_DEV652_t_(dp.libelle || dp.nom), presents).forEach(function(m) {
+        if (m.professeur !== j.prof) return;
+        var mk = j.annee + '|' + j.classeId + '|' + j.periodeId + '|' + m.ligne.eleveId;
+        lignes.push(EUC_DEV652_ligne_(EUC_DEV440_missionLine_(m.ligne, tm[mk] ? tm[mk].mode : ''), conv[m.ligne.eleveId]));
+      });
+      lignes.sort(function(a, b) { return String(a.eleve).localeCompare(String(b.eleve), 'fr'); });
+    }
+  } catch (e747) { console.log('DEV747 mes visites : ' + (e747 && e747.message || e747)); }
   /* DEV653 : visites effectuées (date, départ, km) et numéro d'ordre de la page 2. */
   var visites = {}; try { if (typeof EUC_DEV653_lire_ === 'function') visites = EUC_DEV653_lire_(j); } catch (eV) { visites = {}; }
   lignes.forEach(function(l, i) { l.numero = i + 1; l.visite = typeof EUC_DEV653_vue_ === 'function' ? EUC_DEV653_vue_(visites[l.eleveId]) : null; if (l.visite && l.visite.transport) l.transport = l.visite.transport; });
