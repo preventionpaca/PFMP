@@ -72,7 +72,7 @@ function EUC_DEV652_groupe_(j) {
   /* DEV747 : élèves du professeur présents dans le tableau de suivi (formulaire en ligne) mais absents de l'ancien détail. */
   try {
     if (typeof EUC_DEV747_manquants_ === 'function') {
-      var presents = {}; (d.lignes || []).forEach(function(x) { presents[Number(x.eleveId) || 0] = true; });
+      var presents = {}; (d.lignes || []).forEach(function(x) { if (EUC_DEV652_t_(x.professeurVisiteur) && EUC_DEV374_missionEligible_(x)) presents[Number(x.eleveId) || 0] = true; });
       var vue = EUC_DEV747_vue_(j.annee);
       if (vue) EUC_DEV747_manquants_(vue, j.classeId, j.periodeId, EUC_DEV652_t_(dp.libelle || dp.nom), presents).forEach(function(m) {
         if (m.professeur !== j.prof) return;

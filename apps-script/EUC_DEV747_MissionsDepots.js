@@ -40,9 +40,9 @@ function EUC_DEV747_vue_(annee) {
 
 /* ---------- DEV748 : un seul ordre de mission par professeur pour plusieurs classes ---------- */
 /* Cibles limitées aux classes choisies (calcul pur). */
-function EUC_DEV748_filtrerCibles_(cibles, classeIds) {
-  var ids = (classeIds || []).map(Number).filter(Boolean);
-  return ids.length ? (cibles || []).filter(function(t) { return ids.indexOf(Number(t.classeId)) >= 0; }) : (cibles || []);
+function EUC_DEV748_filtrerCibles_(cibles, classeIds, periodeLibelle) {
+  var ids = (classeIds || []).map(Number).filter(Boolean), lib = EUC_DEV747_norm_(periodeLibelle);
+  return (cibles || []).filter(function(t) { return (!ids.length || ids.indexOf(Number(t.classeId)) >= 0) && (!lib || EUC_DEV747_norm_(t.periode && t.periode.libelle) === lib); });
 }
 /* Regroupe les ordres d'un même professeur sur les mêmes dates de période (calcul pur).
  * Chaque élève garde sa classe et sa période (enregistrement du transport) ; son nom porte la classe entre parenthèses. */

@@ -1,5 +1,10 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 3 décembre 2026 — DEV750 : correctifs constatés en réel sur les ordres de mission
+
+- DEV747 sans effet en réel : l'ancien détail liste aussi les élèves du formulaire en ligne, mais « sans convention » ; ils étaient comptés comme déjà présents et jamais complétés. Désormais, seuls les élèves éligibles avec professeur visiteur comptent comme présents (générateur et « Mes visites »). Test reproduisant le cas réel ajouté.
+- Regroupement : 1MELEC + 1MELEC2 sur toutes les périodes dépassait 30 s. Choix de la période (libellé) dans la zone de regroupement, et délai d'attente porté à 150 s pour un regroupement.
+
 ## Mise à jour du 3 décembre 2026 — DEV748 et DEV749 : ordres de mission regroupés, dates décalées
 
 - DEV748 : case « Regrouper plusieurs classes » dans le générateur d'ordres de mission ; les classes cochées (ex. 1MELEC et 1MELEC2) donnent un seul ordre par professeur et par dates de période (`EUC_DEV748_regrouper_`) : classes listées « 1MELEC / 1MELEC2 », élève suivi de sa classe entre parenthèses, transport toujours enregistré sur la classe et la période de l'élève ; lien « Mes visites » non proposé sur un ordre regroupé (il reste par classe). Sans la case, rien ne change.

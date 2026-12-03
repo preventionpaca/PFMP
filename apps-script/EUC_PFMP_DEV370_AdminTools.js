@@ -265,7 +265,8 @@ function EUC_DEV374_missions(q){
     try{
       if(typeof EUC_DEV747_manquants_==='function'){
         if(vue747===undefined)vue747=EUC_DEV747_vue_(t.annee);
-        var presents={};(d.lignes||[]).forEach(function(x){presents[EUC_DEV368_n(x.eleveId)]=true;});
+        /* Déjà retenus par l'ancien détail = lignes éligibles avec professeur visiteur ; un élève listé « sans convention » par l'ancien détail reste à compléter. */
+        var presents={};(d.lignes||[]).forEach(function(x){if(EUC_DEV368_t(x.professeurVisiteur)&&EUC_DEV374_missionEligible_(x))presents[EUC_DEV368_n(x.eleveId)]=true;});
         if(vue747)EUC_DEV747_manquants_(vue747,t.classeId,t.periode.id,t.periode.libelle,presents).forEach(function(m){
           var k=m.professeur+'|'+t.classeId+'|'+t.periode.id;
           if(!g[k])g[k]={key:k,famille:t.famille,professeur:m.professeur,classeId:t.classeId,classe:t.classe,periodeId:t.periode.id,periode:t.periode.libelle,debut:t.periode.debut,fin:t.periode.fin,lignes:[]};
@@ -459,7 +460,7 @@ function EUC_DEV440_transportMap_(){
 function EUC_DEV440_missionTargets_(q){
   q=q||{};
   /* DEV748 : plusieurs classes choisies : toutes les cibles de l'année, limitées à ces classes. */
-  if(Array.isArray(q.classeIds)&&q.classeIds.length&&typeof EUC_DEV748_filtrerCibles_==='function')return EUC_DEV748_filtrerCibles_(EUC_DEV368_targets(Object.assign({},q,{classeId:0,periodeId:0})),q.classeIds);
+  if(Array.isArray(q.classeIds)&&q.classeIds.length&&typeof EUC_DEV748_filtrerCibles_==='function')return EUC_DEV748_filtrerCibles_(EUC_DEV368_targets(Object.assign({},q,{classeId:0,periodeId:0})),q.classeIds,q.periodeLibelle);
   return EUC_DEV368_targets(q);
 }
 function EUC_DEV440_cacheGroup_(group){

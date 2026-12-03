@@ -23,7 +23,9 @@ const g={console,JSON,Object,String,Number,Date,Array,RegExp,Error,Math};
 vm.createContext(g);vm.runInContext(read('apps-script/EUC_PFMP_DEV370_AdminTools.js'),g);vm.runInContext(read('apps-script/EUC_DEV747_MissionsDepots.js'),g);
 g.EUC_V156_contexteAdmin_=()=>({email:'x@exemple.org'});g.EUC_DEV440_transportMap_=()=>({'2026-2027|3|11|901':{mode:'Tram'}});
 g.EUC_DEV368_targets=()=>[{annee:'2026-2027',famille:'BACPRO',classeId:3,classe:'1ZZA',periode:{id:11,libelle:'PFMP n°1',debut:'23/11/2026',fin:'18/12/2026'}}];
-g.EUC_DEV374_missionDetail_=()=>({lignes:[{eleveId:903,nom:'GAMMA',prenom:'Test',entreprise:'JOTFORM FICTIF',professeurVisiteur:PROF,statutCode:'Convention enregistrée',conventionId:5,adresseEntreprise:'2 RUE JOTFORM'}]});
+/* Cas réel (1MELEC2) : l'ancien détail liste aussi les élèves du formulaire en ligne, mais « sans convention » (non éligibles). */
+g.EUC_DEV374_missionDetail_=()=>({lignes:[{eleveId:903,nom:'GAMMA',prenom:'Test',entreprise:'JOTFORM FICTIF',professeurVisiteur:PROF,statutCode:'Convention enregistrée',conventionId:5,adresseEntreprise:'2 RUE JOTFORM'},
+  {eleveId:901,nom:'ALPHA',prenom:'Test',professeurVisiteur:PROF,statutCode:'Sans convention'},{eleveId:902,nom:'BETA',prenom:'Test',professeurVisiteur:'',statutCode:'Sans convention'}]});
 g.EUC_DEV440_cacheGroup_=()=>'jeton';g.EUC_SUIVI2_modele_=()=>({});g.EUC_SUIVI2_vueEnseignants_=()=>vue;
 test('générateur : le professeur retrouve tous ses élèves (ancien détail + formulaire en ligne), dans l’ordre alphabétique, transport repris',()=>{
   const r=J(g.EUC_DEV374_missions({}));const p=r.groups.filter(x=>x.professeur===PROF)[0];

@@ -18,7 +18,13 @@ test('même professeur, mêmes dates : un seul ordre, classes listées, élèves
 test('dates différentes : ordres séparés',()=>{
   assert.equal(c.EUC_DEV748_regrouper_([grp(P,1,'1MELEC',11,'23/11/2026',[ligne(1,'A')]),grp(P,2,'1MELEC2',22,'15/03/2027',[ligne(2,'B')])]).length,2);});
 test('cibles limitées aux classes cochées ; aucune classe : toutes',()=>{
-  const t=[{classeId:1},{classeId:2},{classeId:3}];assert.deepEqual(J(c.EUC_DEV748_filtrerCibles_(t,[1,'3'])).map(x=>x.classeId),[1,3]);assert.equal(c.EUC_DEV748_filtrerCibles_(t,[]).length,3);});
+  const t=[{classeId:1},{classeId:2},{classeId:3}];assert.deepEqual(J(c.EUC_DEV748_filtrerCibles_(t,[1,'3'])).map(x=>x.classeId),[1,3]);assert.equal(c.EUC_DEV748_filtrerCibles_(t,[]).length,3);
+  const tp=[{classeId:1,periode:{libelle:'PFMP n°1'}},{classeId:1,periode:{libelle:'PFMP n°2'}},{classeId:2,periode:{libelle:'PFMP N°1'}}];
+  assert.deepEqual(J(c.EUC_DEV748_filtrerCibles_(tp,[1,2],'PFMP n°1')).map(x=>x.classeId),[1,2],'période choisie seulement');});
+test('page : choix de la période du regroupement et délai d’attente allongé (chargement de plusieurs classes)',()=>{
+  const h=read('apps-script/Ordres_Mission_PFMP_V368.html');
+  assert.ok(h.includes('<select id="periode748">')&&h.includes("periodeLibelle:document.getElementById('periode748').value")&&h.includes('Q.regrouper?150000:30000'));
+  assert.ok(read('apps-script/EUC_PFMP_DEV370_AdminTools.js').includes('q.classeIds,q.periodeLibelle);'));});
 
 const g={console,JSON,Object,String,Number,Date,Array,RegExp,Error,Math};
 vm.createContext(g);vm.runInContext(read('apps-script/EUC_PFMP_DEV370_AdminTools.js'),g);vm.runInContext(read('apps-script/EUC_DEV747_MissionsDepots.js'),g);
