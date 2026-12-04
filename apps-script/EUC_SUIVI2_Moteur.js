@@ -11,7 +11,7 @@
  *  - EUC_SUIVI2_lireSources_() : lecture parallèle des tables (UrlFetchApp.fetchAll) ;
  *  - EUC_SUIVI2_modele_(annee) : cache par témoin, puis calcul si nécessaire.
  */
-var EUC_SUIVI2_VERSION_ = '1.0.0-dev.740'; /* DEV740 : dépôt validé sous réserve (recalcul forcé) ; DEV733 : établissement de rattachement ; DEV732 : organisme de la relation OPCO (recalcul forcé) ; DEV651 : valeurs masquées ignorées ; DEV652 : lieu modifié par le professeur visiteur ; DEV660 : date d'édition des conventions (recalcul forcé) ; DEV694 : identifiants du dossier ou du dépôt (« Éditer la fiche ») */
+var EUC_SUIVI2_VERSION_ = '1.0.0-dev.753'; /* DEV753 : convention interrompue rappelée sous la convention en cours (recalcul forcé) ; DEV740 : dépôt validé sous réserve (recalcul forcé) ; DEV733 : établissement de rattachement ; DEV732 : organisme de la relation OPCO (recalcul forcé) ; DEV651 : valeurs masquées ignorées ; DEV652 : lieu modifié par le professeur visiteur ; DEV660 : date d'édition des conventions (recalcul forcé) ; DEV694 : identifiants du dossier ou du dépôt (« Éditer la fiche ») */
 /* DEV604 : classe de test (nom commençant par « TEST ») — visible en administration, dans le suivi
  * et dans le formulaire de secours ; écartée des effectifs, de la carte et des books. */
 function EUC_SUIVI2_classeTest_(nom) { return /^\s*TEST(?![A-Z0-9])/i.test(String(nom || '')); }
@@ -614,6 +614,8 @@ function EUC_SUIVI2_calculer_(src, annee, aujourdhui) {
         if (statut === 'A_COMPLETER_ENTREPRISE' && actif && EUC_SUIVI2_saisieEntrepriseComplete_(actif, entreprises)) statut = 'ENREGISTREE';
         var avec = !!(valant[0]);
         var fiche = EUC_SUIVI2_ficheDossier_(valant[0] || actif || liste[0], entreprises);
+        /* DEV753 : convention(s) interrompue(s) de la même période rappelées sous la convention en cours (rupture, changement d'entreprise). */
+        if (fiche && valant[0] && typeof EUC_DEV753_ruptures_ === 'function') { var rp = EUC_DEV753_ruptures_(liste, valant[0], entreprises); if (rp.length) fiche.ruptures = rp; }
         if (fiche && (fiche.entreprise || valant[0])) r.fiches[e.id] = fiche;
         r.statuts[e.id] = avec ? 'AVEC' : (statut === 'ANNULEE' || statut === 'INTERROMPUE' ? statut : 'SANS');
         r.sources = r.sources || {};

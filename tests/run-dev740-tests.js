@@ -91,7 +91,7 @@ test('suivi : sous réserve = compté avec la mention ; sans réserve = non comp
   assert.equal(suivi([tampon({ Niveau_controle: 'RESERVE', Decision: 'REJETEE', SIRET_statut: 'VERIFIE', SIRET_normalise: '11122233300012' })]).statut, 'SANS', 'stage annulé');
   const v = suivi([tampon({ Niveau_controle: 'VERT', SIRET_statut: 'VERIFIE', SIRET_normalise: '11122233300012' })]);
   assert.equal(v.statut, 'AVEC'); assert.ok(!v.fiche.reserve, 'réserve levée : plus de mention');
-  assert.match(read('apps-script/EUC_SUIVI2_Moteur.js'), /EUC_SUIVI2_VERSION_ = '1\.0\.0-dev\.740'/, 'modèle recalculé');
+  assert.match(read('apps-script/EUC_SUIVI2_Moteur.js'), /EUC_SUIVI2_VERSION_ = '1\.0\.0-dev\.(7[4-9]\d|[89]\d\d)'/, 'modèle recalculé');
 });
 
 test('affichage : tableau du suivi, export et tableau de dépôt portent « Sous réserve de validation de l’entreprise » ; boutons avec indicateur', () => {

@@ -67,6 +67,8 @@ function EUC_SUIVI2_pageEnseignants_(e) {
   /* DEV660 : liens Drive et réimpression des conventions réservés à l'administration. */
   /* DEV694 : identifiants du dossier ou du dépôt (« Éditer la fiche ») réservés à l'administration. */
   if (!admin) (vue.fiches || []).forEach(function(f) { if (f) { delete f.dossier; delete f.depot; } });
+  /* DEV753 : motif de rupture réservé à l'administration. */
+  if (!admin) (vue.fiches || []).forEach(function(f) { if (f) (f.ruptures || []).forEach(function(r) { delete r.motif; }); });
   if (!admin) (vue.classes || []).forEach(function(c) { (c.periodes || []).forEach(function(p) { Object.keys(p.lignes || {}).forEach(function(k) { if (p.lignes[k][6]) p.lignes[k][6] = 0; }); }); });
   /* DEV744 : signature du proviseur (lue à chaque affichage, jamais en cache) : visible par tous, cochée par l'administration. */
   if (typeof EUC_DEV744_appliquer_ === 'function') try { EUC_DEV744_appliquer_(vue, EUC_DEV744_lireTout_()); } catch (eSig) { console.log('DEV744 : ' + (eSig && eSig.message || eSig)); }

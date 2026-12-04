@@ -1,9 +1,14 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 4 décembre 2026 — DEV753 : rupture rappelée dans le suivi
+
+- Tableau de suivi : sous la convention en cours, une convention interrompue de la même période est rappelée (« Rupture : entreprise — interrompue le … », motif visible de l'administration seulement), aussi dans l'export. Modèle recalculé (`EUC_SUIVI2_VERSION_` 1.0.0-dev.753). Tests : `tests/run-dev753-tests.js`.
+- Premier usage, autorisé par l'utilisateur : un dépôt réel écrasé (incident DEV743) a été rétabli, transformé en dossier sans courriel (DEV752), interrompu, puis remplacé par une convention de remplacement complétée par le bureau.
+
 ## Mise à jour du 4 décembre 2026 — DEV752 : dossier de convention pour un dépôt déjà dans le suivi
 
 - « Soumissions à traiter » : un dépôt au SIRET vérifié (« déjà dans le suivi ») n'avait pas de dossier de convention, donc ne pouvait être ni interrompu ni remplacé. Bouton « Créer le dossier de convention » (même import que « Valider ») avec la case « sans prévenir l’élève », cochée par défaut, et confirmation dans la page (deux clics) : le numéro du dépôt est gardé sur la convention, aucun courriel. Sans la case, comportement habituel.
-- Premier usage : PFMP-2026-S0083 (rupture Desambrois → Idrisse Toumi).
+- Premier usage : un dépôt réel dont l'élève avait changé d'entreprise (rupture enregistrée puis convention de remplacement).
 - Tests : `tests/run-dev752-tests.js` (3).
 
 ## Mise à jour du 4 décembre 2026 — DEV751 : carte ciblée depuis le suivi, SIRET dans les fiches
