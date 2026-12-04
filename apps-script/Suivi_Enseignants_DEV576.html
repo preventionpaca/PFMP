@@ -11,7 +11,7 @@
 body{margin:0;font:15px/1.45 Arial,Helvetica,sans-serif;color:var(--texte);background:var(--fond)}
 header{background:linear-gradient(135deg,#eef9f5,#d8f0e6);color:#0b4f40;border-bottom:1px solid #bfe2da;padding:14px 20px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline}
 header h1{margin:0;font-size:20px}header .info{opacity:.85;font-size:13px}
-main{max-width:1400px;margin:0 auto;padding:12px 16px 48px}
+/* DEV754 : toute la largeur de l'écran (colonne « Professeur visiteur » visible sans défilement). */main{max-width:none;margin:0 auto;padding:12px 16px 48px}
 a{color:var(--vert)}
 .barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .onglet,.btn{font:700 14px Arial,sans-serif;border:1px solid var(--bord);background:#fff;color:var(--texte);border-radius:8px;padding:8px 14px;cursor:pointer;text-decoration:none}
@@ -31,8 +31,8 @@ h2{font-size:18px;margin:18px 0 8px}
 .compteurs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
 .compteur{background:#fff;border:1px solid var(--bord);border-radius:10px;padding:8px 12px}.compteur span{font-size:12px;color:var(--gris)}.compteur b{display:block;font-size:22px}
 .tableau{background:#fff;border:1px solid var(--bord);border-radius:12px;overflow:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #edf3f0;vertical-align:top}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #edf3f0;vertical-align:top}
 th{position:sticky;top:0;background:#f3f8f5;color:var(--gris);font-size:12px;z-index:1}
 tr.apprenti td{background:var(--jaune)}
 .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
@@ -65,7 +65,8 @@ select{font:14px Arial,sans-serif;padding:7px 10px;border:1px solid var(--bord);
 @media (max-width:700px){header h1{font-size:18px}th:nth-child(4),td:nth-child(4){display:none}}
 @page{size:A4 landscape;margin:10mm}
 .meme-ent{margin-top:14px;padding:12px 14px;background:#f7fbf9;border:1px solid var(--bord);border-radius:12px}.meme-ent h3{margin:0 0 4px;font-size:15px;color:#0b6b4f}.meme-ent table{width:100%;border-collapse:collapse;font-size:13px}.meme-ent th,.meme-ent td{text-align:left;vertical-align:top;padding:6px 7px;border-bottom:1px solid #e3ece8}.meme-ent td{white-space:pre-line}.meme-ent .ok{color:#0b745f;font-weight:700}.meme-ent .alerte{color:#a15c00;font-weight:700}@media print{.meme-ent{break-inside:avoid;background:#fff}}
-@media print{header,.barre,.noprint{display:none!important}body{background:#fff;font-size:11px}.tableau{border:0;overflow:visible}th{position:static}.imprime-seul{display:block;font-weight:700}tr.apprenti td{background:#fffbe6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}a{color:inherit;text-decoration:none}}
+@page{size:A4 landscape;margin:8mm}/* DEV754 : impression en paysage, tableau sur la largeur d'une page. */
+@media print{header,.barre,.noprint{display:none!important}body{background:#fff;font-size:11px}main{padding:0}table{font-size:9px}th,td{padding:3px 4px}.tableau{border:0;overflow:visible}th{position:static}.imprime-seul{display:block;font-weight:700}tr.apprenti td{background:#fffbe6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}a{color:inherit;text-decoration:none}}
 .pp-modal{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:2000;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}.pp-modal[hidden]{display:none}.pp-carte{background:#fff;border-radius:12px;max-width:900px;width:100%;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.25)}.pp-carte h2{margin:0 0 4px}.pp-outils{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:8px 0}.colonnes-choix{border:1px solid #cfe3dc;border-radius:10px;background:#f6fbf9;padding:8px 12px;margin:6px 0}.colonnes-choix label{display:inline-flex;align-items:center;gap:4px;margin:3px 14px 3px 0;font-size:.9rem}.colonnes-choix .note{display:block;margin-top:4px}.pp-carte input#ppCode{padding:7px;border:1px solid #9cc;border-radius:7px;min-width:260px}.spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;margin-right:6px;vertical-align:-2px;animation:ppspin .7s linear infinite}@keyframes ppspin{to{transform:rotate(360deg)}}@media print{.pp-modal{display:none!important}}.edition{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#e3f4ee;color:#0b6b4f;border:1px solid #9fd8c9}.edition.non{background:#fff4e5;color:#9a4a00;border-color:#f3c48a}.pdf-liens{display:block;margin-top:4px;font-size:12px}.pdf-liens a{display:block;margin-top:2px}
 .lieu-stage-cell{margin-top:6px;padding:6px 8px;border:2px solid #d97706;border-radius:6px;background:#fff7d6;color:#92400e;font-weight:700}
 </style>

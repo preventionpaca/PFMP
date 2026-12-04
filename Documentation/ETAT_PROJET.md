@@ -1,5 +1,9 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 4 décembre 2026 — DEV754 : tableau du suivi pleine largeur
+
+- `Suivi_Enseignants_DEV576.html` : largeur maximale de 1400 px retirée (toutes les colonnes, dont « Professeur visiteur », visibles sur un grand écran), cellules un peu resserrées ; impression en A4 paysage (police 9 px). Le PDF était déjà en A4 paysage, colonnes étirées sur la largeur utile. Tests : `tests/run-dev754-tests.js` (3).
+
 ## Mise à jour du 4 décembre 2026 — DEV753 : rupture rappelée dans le suivi
 
 - Tableau de suivi : sous la convention en cours, une convention interrompue de la même période est rappelée (« Rupture : entreprise — interrompue le … », motif visible de l'administration seulement), aussi dans l'export. Modèle recalculé (`EUC_SUIVI2_VERSION_` 1.0.0-dev.753). Tests : `tests/run-dev753-tests.js`.
