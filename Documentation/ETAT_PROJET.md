@@ -1,5 +1,12 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 4 décembre 2026 — DEV751 : carte ciblée depuis le suivi, SIRET dans les fiches
+
+- Suivi des PFMP : un clic sur le nom d'une entreprise ouvre la carte avec cette seule entreprise (repérée par son SIRET, sinon par nom et adresse) ; bouton « Afficher toutes les entreprises de la classe » ; le bouton « Carte des lieux de stage » du suivi ouvre toujours toute la classe.
+- SIRET dans la fiche de l'entreprise sur la carte (personnels seulement ; jamais sur la carte des familles) ; caches de la carte renouvelés (`EUC_DEV583_VERSION_` 1.0.0-dev.751).
+- Book : le book des personnels (administration, professeurs) affichait déjà le SIRET quand il est connu ; le book des élèves le reçoit et l'affiche désormais (liste et fiche ; cache `PUBLIC-BOOK-12`).
+- Tests : `tests/run-dev751-tests.js` (5).
+
 ## Mise à jour du 3 décembre 2026 — DEV750 : correctifs constatés en réel sur les ordres de mission
 
 - DEV747 sans effet en réel : l'ancien détail liste aussi les élèves du formulaire en ligne, mais « sans convention » ; ils étaient comptés comme déjà présents et jamais complétés. Désormais, seuls les élèves éligibles avec professeur visiteur comptent comme présents (générateur et « Mes visites »). Test reproduisant le cas réel ajouté.

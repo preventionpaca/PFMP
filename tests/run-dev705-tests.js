@@ -78,7 +78,7 @@ test('carte du suivi : lieu de la fiche du modèle rattaché au point de l’ent
   const res = k.EUC_DEV583_points_(ent, ix, false), lx = J(k.EUC_DEV705_placer_(res.points, ix, false));
   assert.equal(lx.lieux, 1); assert.equal(lx.geocodes, 0);
   assert.deepEqual(J(res.points[0].lieux).map(l => [l.adresse, l.eleves]), [['5 avenue Pierre Sola, 06100 Nice', 2]]);
-  assert.match(read('apps-script/EUC_DEV583_CarteSuivi.js'), /EUC_DEV583_VERSION_ = '1\.0\.0-dev\.705'/, 'cache de la carte renouvelé');
+  assert.match(read('apps-script/EUC_DEV583_CarteSuivi.js'), /EUC_DEV583_VERSION_ = '1\.0\.0-dev\.751'/, 'cache de la carte renouvelé');
 });
 
 test('géocodage du lieu : même moteur et même table (BAN France, Nominatim Monaco), sans SIRET ; personnels seulement', () => {

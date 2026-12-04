@@ -133,7 +133,7 @@ test('book : la convention en direct passe avant l’instantané (entreprise cor
   assert.deepEqual(run([direct, autre], N, NO).length, 2, 'autre entreprise, autre période (dépôt seul dans l’instantané) : gardée');
   const memePeriode = Object.assign({}, autre, { d: { periode: { id: 9 } } }), directP = Object.assign({}, direct, { d: { _direct707: true, periode: { id: 9 } } });
   assert.deepEqual(run([directP, memePeriode], N, NO).length, 1, 'même période : la convention en direct l’emporte');
-  assert.match(b, /var parts=\['PUBLIC-BOOK-11',/, 'caches du book renouvelés');
+  assert.match(b, /var parts=\['PUBLIC-BOOK-12',/, 'caches du book renouvelés');
 });
 (async () => {
   for (const [nom, fn] of tests) { await fn(); n++; console.log('ok - ' + nom); }

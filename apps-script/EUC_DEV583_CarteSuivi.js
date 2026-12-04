@@ -11,7 +11,7 @@
  * la page Géocodage et n'est pas affiché. Le détail nominatif n'est servi qu'aux personnels.
  * Familles (mode PARENTS) et « toutes les années » gardent l'ancien chemin.
  */
-var EUC_DEV583_VERSION_ = '1.0.0-dev.705';
+var EUC_DEV583_VERSION_ = '1.0.0-dev.751'; /* DEV751 : SIRET dans la fiche (personnels) ; DEV705 : lieux de stage. */
 var EUC_DEV583_STATUTS_ENTREPRISE_ = { AVEC: 1, CONTRAT: 1, APPRENTI: 1, PDIF_ENTREPRISE: 1 };
 var EUC_DEV583_GEOCODAGE_LOT_ = 15;
 
@@ -85,7 +85,7 @@ function EUC_DEV583_points_(entreprises, ix, nominatif) {
     if (points.indexOf(pt) < 0) points.push(pt);
     pt.elevesAccueillis += n; pt.classe = Object.keys(x.classes).sort().join(' / ');
     Object.keys(x.lieux || {}).forEach(function(l) { pt._lieux = pt._lieux || {}; pt._lieux[l] = (pt._lieux[l] || 0) + x.lieux[l]; });
-    if (nominatif) { pt.historique = (pt.historique || []).concat(x.historique); pt.historyLoaded = true; }
+    if (nominatif) { pt.historique = (pt.historique || []).concat(x.historique); pt.historyLoaded = true; if (x.siret && !pt.siret) pt.siret = x.siret; }
   });
   return { points: points, sansPosition: sans };
 }

@@ -38,7 +38,7 @@ test('filtres du Book : famille, classe, période ; période retrouvée par les 
 test('Book : dépôts lus avec les conventions en direct (avant l’instantané), caches renouvelés ; lecture seule', () => {
   const b = read('apps-script/EUC_PFMP_DEV538_BookQuotas.js');
   assert.match(b, /direct707=EUC_DEV513_geoAccessDetails_\(scoped\)\.concat\(typeof EUC_DEV713_depotsDetails_==='function'\?EUC_DEV713_depotsDetails_\(scoped\):\[\]\)\.map\(/);
-  assert.match(b, /'PUBLIC-BOOK-11'/);
+  assert.match(b, /'PUBLIC-BOOK-12'/);
   assert.doesNotMatch(read('apps-script/EUC_DEV713_BookDepots.js'), /EUC_ENT_grist|patch|post\(/);
 });
 
