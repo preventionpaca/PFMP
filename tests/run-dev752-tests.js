@@ -13,9 +13,9 @@ test('après validation : numéro gardé sur la convention ; courriel seulement 
 test('serveur : l’option traverse la validation jusqu’à l’import',()=>{
   assert.ok(read('apps-script/EUC_DEV665_DemandesAide.js').includes('EUC_DEV466_importSelection(q.sansCourriel === true ? { ids: [v.id], manualSelection: true, sansCourriel: true } : { ids: [v.id], manualSelection: true })'));
   assert.ok(read('apps-script/EUC_PFMP_DEV466_JotFormReliable.js').includes("EUC_DEV603_apresValidation_(items,{sansCourriel:!!(payload&&payload.sansCourriel===true)})"));});
-test('page : bouton pour un dépôt prêt déjà dans le suivi (jamais à traiter ni doublon), case cochée par défaut, confirmation, indicateur, délai, erreur',()=>{
+test('page : bouton pour un dépôt prêt déjà dans le suivi (jamais à traiter ni doublon), case cochée par défaut, confirmation dans la page (deux clics), indicateur, délai, erreur',()=>{
   const h=read('apps-script/Soumissions_A_Traiter_DEV665.html');
   assert.ok(h.includes("(!x.aTraiter&&x.pret&&!x.doublonDe?bouton('dossier',x.id,'Créer le dossier de convention','leger')+'<label class=\"note\" style=\"margin-left:6px\"><input type=\"checkbox\" id=\"sc'+x.id+'\" checked> sans prévenir l’élève</label>':'')"));
   const f=h.slice(h.indexOf("if(a==='dossier')"),h.indexOf("if(a==='valider')"));
-  assert.ok(f.includes('if(!confirm(')&&f.includes("occupe(b,true,'Création du dossier…')")&&f.includes("appel('EUC_DEV665_valider',{id:id,sansCourriel:sans},300000,")&&f.includes("function(e){occupe(b,false);msg(id,(e&&e.message)||'Création impossible.','erreur');}"));});
+  assert.ok(!f.includes('confirm(')&&f.includes("b.dataset.confirme!=='1'")&&f.includes('setTimeout(')&&f.includes("occupe(b,true,'Création du dossier…')")&&f.includes("appel('EUC_DEV665_valider',{id:id,sansCourriel:sans},300000,")&&f.includes("function(e){occupe(b,false);msg(id,(e&&e.message)||'Création impossible.','erreur');}"));});
 console.log('\n'+n+' tests DEV752 réussis.');

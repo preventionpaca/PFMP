@@ -217,7 +217,11 @@ button.leger{background:var(--vert-clair);color:var(--vert)}button.gris{backgrou
       },function(e){occupe(b,false);msg(id,(e&&e.message)||'Recherche impossible.','erreur');});}
     /* DEV752 : création du dossier d'un dépôt déjà dans le suivi (même import que « Valider »), courriel à l'élève facultatif. */
     if(a==='dossier'){var sc=$('sc'+id),sans=!sc||sc.checked;
-      if(!confirm('Créer le dossier de convention de '+x.eleve+' ('+x.classe+', '+x.periode+') avec '+x.officiel.nom+' ?\n\nNuméro : '+x.numero+'\n'+(sans?'L’élève ne sera pas prévenu.':'L’élève sera prévenu par courriel.')))return;
+      /* Confirmation dans la page (deux clics, 20 s) plutôt qu'une fenêtre du navigateur. */
+      if(b.dataset.confirme!=='1'){b.dataset.confirme='1';b.querySelector('.txt').textContent='Confirmer : créer le dossier';
+        msg(id,'Créer le dossier de convention de '+x.eleve+' ('+x.classe+', '+x.periode+') avec '+x.officiel.nom+' — n° '+x.numero+' — '+(sans?'l’élève ne sera pas prévenu':'l’élève sera prévenu par courriel')+' ? Cliquez « Confirmer : créer le dossier ».');
+        setTimeout(function(){if(b.dataset.confirme==='1'&&!b.disabled){b.dataset.confirme='';b.querySelector('.txt').textContent='Créer le dossier de convention';msg(id,'');}},20000);return;}
+      b.dataset.confirme='';b.dataset.libelle='Créer le dossier de convention';
       occupe(b,true,'Création du dossier…');msg(id,'Création en cours : jusqu’à 2 minutes.');
       appel('EUC_DEV665_valider',{id:id,sansCourriel:sans},300000,function(r){occupe(b,false);LISTE=LISTE.filter(function(y){return y.id!==id;});dessiner();
         msg('Liste','Dossier '+r.numero+' de '+r.eleve+' : '+(r.creees?'créé':r.completees?'complété':'déjà existant')+(sans?' (élève non prévenu)':'')+'. Il s’ouvre dans « Administration des conventions » (interrompre, remplacement…).','ok');},
