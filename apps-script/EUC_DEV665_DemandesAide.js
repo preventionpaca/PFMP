@@ -292,7 +292,7 @@ function EUC_DEV665_valider(q) {
   var r = EUC_DEV665_ligne_(q.id), v = EUC_DEV665_vue_(r);
   if (!v.pret) throw new Error(v.pays === 'MC' ? 'Enregistrez d’abord le NIS, le nom et l’adresse de l’entreprise.' : 'Vérifiez d’abord le SIRET de l’entreprise.');
   if (v.pays === 'MC') try { if (typeof EUC_CONVENTION_assurerColonnesEntrepriseV117_ === 'function') EUC_CONVENTION_assurerColonnesEntrepriseV117_(); } catch (eCol) {}
-  var res = EUC_DEV466_importSelection({ ids: [v.id], manualSelection: true }) || {}, b = res.validationBilan || {};
+  var res = EUC_DEV466_importSelection(q.sansCourriel === true ? { ids: [v.id], manualSelection: true, sansCourriel: true } : { ids: [v.id], manualSelection: true }) || {}, b = res.validationBilan || {};
   var base = v.pays === 'MC' ? EUC_DEV665_ajouterBaseMonaco_(r.fields || {}) : '';
   return { ok: true, numero: v.numero, eleve: v.eleve, creees: b.creees || 0, completees: b.completees || 0, dejaExistantes: b.dejaExistantes || 0, avertissements: (b.erreurs || []).length, baseMonaco: base };
 }

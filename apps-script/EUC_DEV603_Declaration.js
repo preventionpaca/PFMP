@@ -246,7 +246,7 @@ function EUC_DEV603_deposer(q) {
 }
 
 /* ---------- Après validation par l'administration : numéro de convention à l'élève ---------- */
-function EUC_DEV603_apresValidation_(items) {
+function EUC_DEV603_apresValidation_(items, options) {
   try {
     var ids = (items || []).map(function(x) { return Number(x.rowId); }).filter(Boolean); if (!ids.length) return 0;
     var lignes = EUC_ENT_grist('get', '/tables/' + EUC_V160_TABLE_ + '/records?filter=' + encodeURIComponent(JSON.stringify({ id: ids }))).records || [], envoyes = 0;
@@ -257,6 +257,8 @@ function EUC_DEV603_apresValidation_(items) {
       /* Un seul numéro : celui du dépôt, déjà donné à l'élève et recopié sur sa convention. */
       var af = Object.assign({ id: a.id }, a.fields || {}), depot = EUC_DEV603_t_(f.Submission_ID).replace(/^SECOURS-/, ''), numero = /^PFMP-/.test(depot) ? depot : EUC_CONVENTION_numeroEnregistrementV568_(af);
       if (EUC_DEV603_t_(af.Numero_enregistrement) !== numero) try { EUC_ENT_grist('patch', '/tables/' + EUC_CONVENTION_ACCES_TABLE_ + '/records', { records: [{ id: Number(a.id), fields: { Numero_enregistrement: numero } }] }); } catch (e) {}
+      /* DEV752 : « sans prévenir l'élève » : numéro gardé sur la convention, aucun courriel. */
+      if (options && options.sansCourriel === true) return;
       var mail = EUC_DEV603_t_(f.Email_eleve); if (!mail) return;
       MailApp.sendEmail({ to: mail, name: 'Lycée Les Eucalyptus — PFMP', subject: 'Ta convention de stage est validée — n° ' + numero,
         body: ['Bonjour ' + EUC_DEV603_t_(f.Prenom_eleve) + ',', '', 'Le bureau des entreprises a validé ta déclaration.',

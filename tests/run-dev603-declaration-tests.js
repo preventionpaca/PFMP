@@ -132,7 +132,7 @@ test('DEV603 : après validation — numéro de convention écrit et envoyé à 
 test('DEV603 : branchements — route publique, verrou, validation JotForm, accueil admin, page (étapes, captcha, case piège, boutons protégés), NOM en capitales du QR', () => {
   assert.match(read('apps-script/EUC_PFMP_DEV481_AdminRoutes.js'), /case 'declaration-entreprise':\s*return EUC_DEV603_afficher\(e\);/);
   assert.ok(read('scripts/generate-acces-liste.js').includes("'Declaration_Entreprise_DEV603'"));
-  assert.match(read('apps-script/EUC_PFMP_DEV466_JotFormReliable.js'), /EUC_DEV322_patchBufferValidated_\(items\.map\(function\(x\)\{return x\.rowId;\}\),ctx\);\n[^\n]*\n    if\(typeof EUC_DEV603_apresValidation_==='function'\)EUC_DEV603_apresValidation_\(items\);/);
+  assert.match(read('apps-script/EUC_PFMP_DEV466_JotFormReliable.js'), /EUC_DEV322_patchBufferValidated_\(items\.map\(function\(x\)\{return x\.rowId;\}\),ctx\);\n[^\n]*\n    if\(typeof EUC_DEV603_apresValidation_==='function'\)EUC_DEV603_apresValidation_\(items,\{sansCourriel:!!\(payload&&payload\.sansCourriel===true\)\}\);/);
   const admin = read('apps-script/Admin_PFMP.html');
   assert.match(admin, /page=migration-jotform-pfmp">Soumissions reçues/); assert.match(admin, /page=declaration-entreprise">Formulaire de secours/);
   const page = read('apps-script/Declaration_Entreprise_DEV603.html');

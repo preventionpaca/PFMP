@@ -417,7 +417,7 @@ function EUC_DEV466_importSelection(payload){
     }
     EUC_DEV322_patchBufferValidated_(items.map(function(x){return x.rowId;}),ctx);
     /* DEV603 : déclarations du formulaire de secours — numéro de convention attribué et envoyé à l'élève. */
-    if(typeof EUC_DEV603_apresValidation_==='function')EUC_DEV603_apresValidation_(items);
+    if(typeof EUC_DEV603_apresValidation_==='function')EUC_DEV603_apresValidation_(items,{sansCourriel:!!(payload&&payload.sansCourriel===true)});/* DEV752 : dossier créé par le bureau sans prévenir l'élève (rupture à enregistrer…). */
     var list=EUC_DEV298_lister(),created=items.filter(function(x){return x.mode==='CREATE';}).length;
     var completed=items.filter(function(x){return x.mode==='COMPLETE'||x.mode==='REPARE';}).length;
     var existing=items.filter(function(x){return x.mode==='EXISTING';}).length;

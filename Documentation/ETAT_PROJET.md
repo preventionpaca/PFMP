@@ -1,5 +1,11 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 4 décembre 2026 — DEV752 : dossier de convention pour un dépôt déjà dans le suivi
+
+- « Soumissions à traiter » : un dépôt au SIRET vérifié (« déjà dans le suivi ») n'avait pas de dossier de convention, donc ne pouvait être ni interrompu ni remplacé. Bouton « Créer le dossier de convention » (même import que « Valider ») avec la case « sans prévenir l'élève », cochée par défaut : le numéro du dépôt est gardé sur la convention, aucun courriel. Sans la case, comportement habituel.
+- Premier usage : PFMP-2026-S0083 (rupture Desambrois → Idrisse Toumi).
+- Tests : `tests/run-dev752-tests.js` (3).
+
 ## Mise à jour du 4 décembre 2026 — DEV751 : carte ciblée depuis le suivi, SIRET dans les fiches
 
 - Suivi des PFMP : un clic sur le nom d'une entreprise ouvre la carte avec cette seule entreprise (repérée par son SIRET, sinon par nom et adresse) ; bouton « Afficher toutes les entreprises de la classe » ; le bouton « Carte des lieux de stage » du suivi ouvre toujours toute la classe.
