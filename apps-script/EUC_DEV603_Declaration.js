@@ -222,6 +222,8 @@ function EUC_DEV603_deposer(q) {
   /* DEV692 : l'élève ne s'inscrit pas lui-même comme responsable ou tuteur. */
   if (typeof EUC_DEV692_pasLEleve_ === 'function') { EUC_DEV692_pasLEleve_('Responsable de l’entreprise', resp.prenom, resp.nom, eleve); if (q.tuteurEstResponsable !== true) EUC_DEV692_pasLEleve_('Tuteur', tut.prenom, tut.nom, eleve); }
   var emailEleve = EUC_DEV603_t_(q.emailEleve).toLowerCase() || EUC_DEV603_t_(ef.Email_eleve || ef.Courriel || ef.Email).toLowerCase();
+  /* DEV756 : fonction « stagiaire » ou courriel de l'élève refusés pour le responsable et le tuteur. */
+  if (typeof EUC_DEV756_pasStagiaire_ === 'function') { var el756 = { courriel: emailEleve || EUC_DEV603_t_(ef.Email_eleve || ef.Courriel || ef.Email), telephone: EUC_DEV603_t_(ef.Telephone_eleve) }; EUC_DEV756_pasStagiaire_('Responsable de l’entreprise', resp, el756); if (q.tuteurEstResponsable !== true) EUC_DEV756_pasStagiaire_('Tuteur', tut, el756); }
   if (emailEleve && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(emailEleve)) throw new Error('Votre adresse courriel est invalide.');
   var lock = LockService.getScriptLock(); if (!lock.tryLock(15000)) throw new Error('Beaucoup d’envois en même temps : réessayez dans un instant.');
   try {

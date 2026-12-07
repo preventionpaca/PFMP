@@ -1,5 +1,12 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 7 décembre 2026 — DEV756 : l'élève ne peut plus se déclarer responsable ou tuteur
+
+- Constat (formulaire du QR code) : un élève au nom composé écrit avec un double tiret dans Pronote a saisi son nom avec un espace comme responsable et tuteur, fonction « Stagiaire », avec son propre courriel. Le contrôle DEV692 comparait les noms en tenant compte des tirets et espaces : la saisie est passée.
+- Correctif : `EUC_DEV692_pasLEleve_` compare les seules lettres (tirets, espaces, apostrophes, accents ignorés). Nouveau `EUC_DEV756_pasStagiaire_` (QR code et « Déclarer mon entreprise », avant toute écriture) : fonction « stagiaire / élève / étudiant / apprenti / lycéen » refusée, courriel de l'élève (même partie avant « @ ») refusé, portable de l'élève refusé. Message : refaire la saisie avec les coordonnées de la personne de l'entreprise, sinon passer au bureau G205. Un même nom de famille seul reste accepté (parent responsable).
+- Simulation des formulaires élève (`simulation-formulaires-eleve`) : avant l'enregistrement simulé, les mêmes contrôles passent par le serveur (`EUC_DEV756_controlerSimulation`, administration, lecture seule) avec un élève fictif au nom composé ; rien n'est enregistré.
+- Tests : `tests/run-dev756-tests.js` (4, données fictives) ; `run-dev719` complété (l'appel de contrôle est listé, aucun appel d'écriture envoyé).
+
 ## Mise à jour du 7 décembre 2026 — DEV755 : déclarer une rupture depuis un dépôt en ligne
 
 - Constat : un élève ayant déclaré son entreprise en ligne n'a qu'un dépôt (n° …-S…) ; la recherche de l'Administration des conventions ouvre « Corriger un dépôt en ligne », sans le bloc « Actions exceptionnelles » (réservé aux dossiers de convention). La rupture n'était possible qu'en passant d'abord par « Soumissions à traiter » → « Créer le dossier de convention » (DEV752).

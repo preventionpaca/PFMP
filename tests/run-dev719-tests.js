@@ -91,7 +91,11 @@ test('navigateur : identification, dépôt et enregistrement simulés, jamais en
   run('EUC_DEV628_inconnu').EUC_DEV628_inconnu({});
   run('EUC_ENT_rechercherSiret').EUC_ENT_rechercherSiret(S1);
   run('EUC_DEV717_contactsConnus').EUC_DEV717_contactsConnus({ siret: S1, jeton: 'SIMULATION-DEV719' });
-  assert.deepEqual(J(c.envoyes), [['EUC_ENT_rechercherSiret', [S1]], ['EUC_DEV719_contactsConnus', [{ siret: S1 }]]]);
+  /* DEV756 : avant chaque enregistrement simulé, contrôle réel des personnes (lecture seule) ; dépôt et enregistrement jamais envoyés. */
+  assert.deepEqual(J(c.envoyes).map(x => x[0]), ['EUC_DEV756_controlerSimulation', 'EUC_DEV756_controlerSimulation', 'EUC_ENT_rechercherSiret', 'EUC_DEV719_contactsConnus']);
+  assert.deepEqual(J(c.envoyes).slice(2), [['EUC_ENT_rechercherSiret', [S1]], ['EUC_DEV719_contactsConnus', [{ siret: S1 }]]]);
+  assert.deepEqual(J(c.envoyes)[0][1][0].formulaire, 'declaration'); assert.deepEqual(J(c.envoyes)[1][1][0].formulaire, 'qr');
+  assert.ok(!J(c.envoyes).some(x => /deposer|enregistrerEntreprise|identifier|signalerProbleme/.test(x[0])), 'aucun appel d’écriture envoyé');
   assert.equal(res.EUC_DEV603_classes.classes[0].nom, 'CLASSE TEST (simulation)');
   assert.equal(res.EUC_DEV603_identifier.periodes.length, 1);
   assert.match(res.EUC_DEV603_deposer.numero, /SIMULATION/);

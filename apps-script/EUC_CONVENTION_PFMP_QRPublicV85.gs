@@ -503,6 +503,8 @@ function EUC_CONVENTION_enregistrerEntrepriseV117(token,d){
     var elQr=null;try{var eidQr=Number(EUC_PFMP_ref_(a.Eleve))||0;if(eidQr)elQr=((EUC_ENT_grist('get','/tables/EUC_ELEVES_PFMP/records?filter='+encodeURIComponent(JSON.stringify({id:[eidQr]}))).records||[])[0]||{}).fields||null;}catch(eEl){elQr=null;}
     if(elQr){var idQr={prenom:elQr.Prenom_usage||elQr.Prenom,nom:elQr.Nom};EUC_DEV692_pasLEleve_('Responsable de l’entreprise',respPrenom,respNom,idQr);if(!tuteurEst)EUC_DEV692_pasLEleve_('Tuteur',tPrenom,tNom,idQr);}
   }
+  /* DEV756 : fonction « stagiaire » ou courriel de l'élève refusés pour le responsable et le tuteur. */
+  if(typeof EUC_DEV756_pasStagiaire_==='function'&&typeof elQr!=='undefined'&&elQr){var elQr756={courriel:elQr.Email_eleve||elQr.Courriel||elQr.Email||'',telephone:elQr.Telephone_eleve||''};EUC_DEV756_pasStagiaire_('Responsable de l’entreprise',{fonction:respFonction,courriel:respCourriel,telephone:respTelephone},elQr756);if(!tuteurEst)EUC_DEV756_pasStagiaire_('Tuteur',{fonction:tFonction,courriel:tCourriel,telephone:tTelephone},elQr756);}
 
   var numeroEnregistrement=EUC_CONVENTION_numeroEnregistrementV568_(a);
   var now=new Date().toISOString();

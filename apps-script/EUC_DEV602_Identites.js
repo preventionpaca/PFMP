@@ -55,10 +55,12 @@ function EUC_DEV602_verifierPersonne_(role, civilite, prenom, nom) {
    reste accepté : un parent peut réellement être le responsable de l'entreprise. */
 function EUC_DEV692_pasLEleve_(role, prenom, nom, eleve) {
   eleve = eleve || {};
-  var ep = EUC_DEV602_n_(eleve.prenom), en = EUC_DEV602_n_(eleve.nom), p = EUC_DEV602_n_(prenom), n = EUC_DEV602_n_(nom);
+  /* DEV756 : comparaison sur les seules lettres : « BONNO--DAVER », « BONNO DAVER » et « Bonno-Daver » sont le même nom. */
+  var L = function(v) { return EUC_DEV602_n_(v).replace(/[^a-z]/g, ''); };
+  var ep = L(eleve.prenom), en = L(eleve.nom), p = L(prenom), n = L(nom);
   if (!ep || !en) return true;
-  if ((p === ep && n === en) || (p === en && n === ep) || (n === (ep + ' ' + en)) || (n === (en + ' ' + ep)))
-    throw new Error(role + ' : indique le nom de la personne de l’entreprise, pas le tien.');
+  if (p + n === ep + en || p + n === en + ep)
+    throw new Error(role + ' : indique le nom de la personne de l’entreprise, pas le tien.' + (typeof EUC_DEV756_conseil_ === 'function' ? ' ' + EUC_DEV756_conseil_() : ''));
   return true;
 }
 
