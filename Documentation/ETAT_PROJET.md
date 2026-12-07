@@ -5,7 +5,9 @@
 - Constat (formulaire du QR code) : un élève au nom composé écrit avec un double tiret dans Pronote a saisi son nom avec un espace comme responsable et tuteur, fonction « Stagiaire », avec son propre courriel. Le contrôle DEV692 comparait les noms en tenant compte des tirets et espaces : la saisie est passée.
 - Correctif : `EUC_DEV692_pasLEleve_` compare les seules lettres (tirets, espaces, apostrophes, accents ignorés). Nouveau `EUC_DEV756_pasStagiaire_` (QR code et « Déclarer mon entreprise », avant toute écriture) : fonction « stagiaire / élève / étudiant / apprenti / lycéen » refusée, courriel de l'élève (même partie avant « @ ») refusé, portable de l'élève refusé. Message : refaire la saisie avec les coordonnées de la personne de l'entreprise, sinon passer au bureau G205. Un même nom de famille seul reste accepté (parent responsable).
 - Simulation des formulaires élève (`simulation-formulaires-eleve`) : avant l'enregistrement simulé, les mêmes contrôles passent par le serveur (`EUC_DEV756_controlerSimulation`, administration, lecture seule) avec un élève fictif au nom composé ; rien n'est enregistré.
-- Tests : `tests/run-dev756-tests.js` (4, données fictives) ; `run-dev719` complété (l'appel de contrôle est listé, aucun appel d'écriture envoyé).
+- Formulaire du QR code : un refus du serveur (élève inscrit comme responsable ou tuteur, téléphone invalide, entreprise déjà déclarée…) était remplacé par le message générique « passez au bureau G205 » : l'élève ne voyait jamais la raison. Le message exact est désormais affiché (« Enregistrement refusé : … ») ; une erreur technique garde le comportement précédent.
+- Personnes connues proposées pour une entreprise (DEV717) : les saisies dont la fonction est « stagiaire / élève… » ne sont plus proposées ; index en cache renouvelé (clé V2). La convention réelle concernée reste à corriger par le bureau.
+- Tests : `tests/run-dev756-tests.js` (5, données fictives) ; `run-dev719` complété (l'appel de contrôle est listé, aucun appel d'écriture envoyé).
 
 ## Mise à jour du 7 décembre 2026 — DEV755 : déclarer une rupture depuis un dépôt en ligne
 

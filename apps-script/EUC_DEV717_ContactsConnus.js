@@ -39,6 +39,8 @@ function EUC_DEV717_saisies_(siret, conventions, depots) {
   var T = EUC_DEV717_t_, out = [];
   var ajouter = function(rang, role, x) {
     var prenom = T(x.prenom), nom = T(x.nom), mail = EUC_DEV706_courriel_(x.mail); if (!EUC_DEV706_cleNom_(prenom + ' ' + nom)) return;
+    /* DEV756 : saisie de l'élève lui-même (fonction « stagiaire », « élève »…) jamais proposée aux élèves suivants. */
+    if (typeof EUC_DEV756_fonctionEleve_ === 'function' && EUC_DEV756_fonctionEleve_(x.fonction)) return;
     var id = EUC_DEV717_identite_(prenom, nom, mail);
     out.push({ rang: rang, role: role, civilite: T(x.civilite), prenom: id.prenom, nom: id.nom, fonction: T(x.fonction), tel: EUC_DEV706_tel_(x.tel), mail: mail });
   };
@@ -116,7 +118,7 @@ function EUC_DEV717_prechauffer(q) {
  * Avant : chaque SIRET relisait en entier, l'une après l'autre, la table des conventions, celle des dépôts en ligne et
  * les références du bureau (jusqu'à 20 s). Désormais : lecture parallèle des trois tables, index SIRET → personnes
  * calculé en une passe, gardé 20 minutes dans le cache du script ; une demande ne lit plus que le cache. */
-var EUC_DEV717_CLE_INDEX_ = 'EUC_DEV717_IDX_V1', EUC_DEV717_TTL_ = 1200;
+var EUC_DEV717_CLE_INDEX_ = 'EUC_DEV717_IDX_V2', EUC_DEV717_TTL_ = 1200;
 
 function EUC_DEV717_siretsTexte_(v) { return (EUC_DEV717_t_(v).replace(/[\s.]/g, '').match(/\d{14}/g) || []); }
 

@@ -15,12 +15,17 @@ function EUC_DEV756_conseil_() {
   return 'Refais la saisie avec le nom, la fonction, le téléphone et le courriel de la personne de l’entreprise (demande-les à ton entreprise). En cas de difficulté, passe au ' + bureau + '.';
 }
 function EUC_DEV756_n_(v) { return (v == null ? '' : String(v)).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
+/* Fonction d'élève (« stagiaire », « élève », « étudiant », « apprenti », « lycéen ») : calcul pur. Sert aussi à écarter ces
+ * saisies des personnes proposées pour une entreprise (DEV717). */
+function EUC_DEV756_fonctionEleve_(fonction) {
+  var f = EUC_DEV756_n_(fonction).replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  return /^(stagiaire|eleve|etudiant|etudiante|apprenti|apprentie|lyceen|lyceenne|stage)( |$)/.test(f);
+}
 /* Calcul pur : lève l'erreur si la fonction ou le courriel sont ceux de l'élève. */
 function EUC_DEV756_pasStagiaire_(role, x, eleve) {
   x = x || {}; eleve = eleve || {};
   var fonction = x.fonction, courriel = x.courriel;
-  var f = EUC_DEV756_n_(fonction).replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
-  if (/^(stagiaire|eleve|etudiant|etudiante|apprenti|apprentie|lyceen|lyceenne|stage)( |$)/.test(f))
+  if (EUC_DEV756_fonctionEleve_(fonction))
     throw new Error(role + ' : « ' + String(fonction).trim() + ' » est ta fonction, pas celle de la personne de l’entreprise. ' + EUC_DEV756_conseil_());
   var local = function(m) { m = EUC_DEV756_n_(m); return m.indexOf('@') > 0 ? m.split('@')[0].replace(/[^a-z0-9]/g, '') : ''; };
   var c = local(courriel), e = local(eleve.courriel);

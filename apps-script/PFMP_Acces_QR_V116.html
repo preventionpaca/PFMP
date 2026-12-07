@@ -637,6 +637,15 @@ function afficherConfirmationEnregistrementV569(r,dejaEnregistre){
   $('#success').scrollIntoView({behavior:'smooth',block:'center'});
 }
 
+/* DEV756 : refus explicite du serveur (élève inscrit comme responsable ou tuteur, téléphone ou courriel invalide,
+ * entreprise déjà déclarée pour la période…) : le message exact est montré à l'élève, au lieu du renvoi générique au
+ * bureau G205. Une erreur technique (délai, réseau, script) garde la vérification puis le message générique. */
+function messageMetierV756(e){
+  const t=String(e&&e.message||'').replace(/^Error:\s*/,'').trim();
+  if(!t||t.length>700)return '';
+  if(/exception|grist|http|timeout|délai|lock|script|undefined|null|typeerror|referenceerror|\[qr|quota|service|serveur|réseau|network/i.test(t))return '';
+  return t;
+}
 function verifierEnregistrementApresEchecV569(){
   if(SAVE_STATUS_CHECKING_V569)return;
   if(!RESUME){msg(MESSAGE_DEPOT_G205_V569,true);return;}
@@ -1371,6 +1380,13 @@ function(){
           clearTimeout(saveTimer);
           setActionBusyV568(b,false);
 
+          const metier=messageMetierV756(e);
+          if(metier){
+            /* Pas de renvoi vers l'autre formulaire : les mêmes contrôles s'y appliquent. */
+            status.textContent='Enregistrement refusé : '+metier;status.className='status error';
+            try{status.scrollIntoView({behavior:'smooth',block:'center'});}catch(eS){}
+            return;
+          }
           verifierEnregistrementApresEchecV569();
 
         }
