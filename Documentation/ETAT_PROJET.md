@@ -1,5 +1,12 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 7 décembre 2026 — DEV755 : déclarer une rupture depuis un dépôt en ligne
+
+- Constat : un élève ayant déclaré son entreprise en ligne n'a qu'un dépôt (n° …-S…) ; la recherche de l'Administration des conventions ouvre « Corriger un dépôt en ligne », sans le bloc « Actions exceptionnelles » (réservé aux dossiers de convention). La rupture n'était possible qu'en passant d'abord par « Soumissions à traiter » → « Créer le dossier de convention » (DEV752).
+- Désormais : bouton « Déclarer une rupture » dans le cadre du dépôt. Deux clics (confirmation dans la page), indicateur, délai 5 min. Le serveur (`EUC_DEV755_dossierPourRupture`, administrateur) retrouve le dossier portant le numéro du dépôt ou le crée par le même import, sans courriel à l'élève, puis la page ouvre le dossier sur « Interrompre une PFMP commencée ». Rien n'est interrompu automatiquement : date de fin réelle et motif restent saisis par le bureau ; la convention de remplacement se crée ensuite au même endroit.
+- Masqué pour un dépôt classé sans suite ; refus clair si l'élève n'est pas identifié ou si le SIRET n'est pas vérifié.
+- Tests : `tests/run-dev755-tests.js` (4, données fictives).
+
 ## Mise à jour du 4 décembre 2026 — DEV754 : tableau du suivi pleine largeur
 
 - `Suivi_Enseignants_DEV576.html` : largeur maximale de 1400 px retirée (toutes les colonnes, dont « Professeur visiteur », visibles sur un grand écran), cellules un peu resserrées ; impression en A4 paysage (police 9 px). Le PDF était déjà en A4 paysage, colonnes étirées sur la largeur utile. Tests : `tests/run-dev754-tests.js` (3).
