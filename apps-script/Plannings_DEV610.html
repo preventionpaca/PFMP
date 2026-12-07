@@ -58,6 +58,10 @@ table.g td.man{box-shadow:none}
 table.g th .jp{color:#b45309}
 .action{position:sticky;bottom:0;background:#fffbea;border:1px solid #f0d78c;border-radius:10px;padding:8px 10px;margin-top:8px;display:none;gap:8px;align-items:center;flex-wrap:wrap;z-index:5}
 .action.vis{display:flex}
+/* DEV757 : déplacement des blocs à la souris. */
+body.modeDepl table.g td.c{cursor:default}body.modeDepl table.g td.c.cont,body.modeDepl table.g td.c.part{cursor:grab}body.deplEnCours,body.deplEnCours table.g td.c{cursor:grabbing!important}
+table.g td.c.depl{outline:2px dashed #111;outline-offset:-2px;background-image:repeating-linear-gradient(45deg,rgba(17,17,17,.22) 0 4px,transparent 4px 8px)!important}table.g td.c.deplHors{outline:2px solid #b42318;outline-offset:-2px}table.g td.c.deplSource{opacity:.45}
+.depl757{display:inline-flex;gap:6px;align-items:center;margin-left:10px;padding:2px 8px;border:1px solid #c9b46a;border-radius:8px;background:#fffbea}#deplInfo{position:sticky;bottom:0;background:#111;color:#fff;border-radius:10px;padding:8px 12px;margin-top:8px;font-weight:700;z-index:6}
 table.t{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--bord)}
 table.t th,table.t td{padding:5px 6px;border-bottom:1px solid #e3eee9;text-align:left;vertical-align:middle;font-size:13px}table.t th{font-size:12px;color:var(--gris);background:#f4f8f6}
 table.t tr.teteLigne td{background:#eef6f2;border-top:2px solid var(--bord);padding-top:8px}table.t tr.copie td{background:#fbfdfc}
@@ -139,12 +143,14 @@ table.heures tr.semH td{background:#e8eef7;border-top:2px solid #2b528f;padding:
       <label><input type="checkbox" data-cal="SCOLAIRE" checked> Scolaire</label>
       <label><input type="checkbox" data-cal="MIXITE" checked> Mixité</label>
       <label><input type="checkbox" data-cal="CLASSE_ENTIERE" checked> Alternance (classe entière)</label>
-      <label><input type="checkbox" data-cal="FC" checked> Formation continue</label></div>
+      <label><input type="checkbox" data-cal="FC" checked> Formation continue</label>
+      <span class="depl757"><label title="Attrapez un bloc coloré et faites-le glisser sur sa ligne ; Maj (⇧) enfoncée : le bloc et toute la suite de la ligne."><input type="checkbox" id="modeDeplacer"> ✥ Déplacer les blocs</label><button type="button" id="defaire" class="petit" hidden>↶ Annuler le dernier déplacement</button></span></div>
     <div class="misePage" id="misePage">
     <div class="grille" id="grille"><p class="note" style="padding:10px">Chargement de la matrice…</p></div>
     <aside class="legende" id="legende"></aside>
     </div>
     <p class="pied noprint" id="piedPlanning"></p>
+    <div id="deplInfo" class="noprint" role="status" aria-live="polite" hidden></div>
     <div class="action" id="action"><b id="selInfo"></b>
       <label>Type <select id="selType"></select></label>
       <label id="selComplementBloc" hidden>Complément <input id="selComplement" value="5 Star" maxlength="40" size="10"></label>
@@ -256,7 +262,7 @@ table.heures tr.semH td{background:#e8eef7;border-top:2px solid #2b528f;padding:
 <script>
 (function(){'use strict';
 var $=function(id){return document.getElementById(id);};
-var VUE=<?= vue ?>,ONGLET=<?= onglet ?>,LIGNE_DEMANDEE=<?= ligne ?>,ADMIN=<?= adminBase ?>,PREMIER=true,ANNEE_DEMANDEE=<?= annee ?>,EDIT=false,D=null,SEM=[],IDX={},PER=[],NUM=0,SALE=false,SEL=[],DRAG=null,LIGNES_G=[],APERCU=null;
+var VUE=<?= vue ?>,ONGLET=<?= onglet ?>,LIGNE_DEMANDEE=<?= ligne ?>,ADMIN=<?= adminBase ?>,PREMIER=true,ANNEE_DEMANDEE=<?= annee ?>,EDIT=false,D=null,SEM=[],IDX={},PER=[],NUM=0,SALE=false,SEL=[],DRAG=null,LIGNES_G=[],APERCU=null,OCCG={},MOVE=null,DEFAIRE=[];
 var MOIS=['','Janv.','Févr.','Mars','Avril','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
 var ANCRAGES={TOUSSAINT:'Toussaint',NOEL:'Noël',HIVER:'Hiver',PRINTEMPS:'Printemps',ETE:'Été',REGLE:'Autre période'};
 var ORIGINES={REGLE:'Règle',GRILLE:'Grille',TABLEAU:'Tableau',REPRISE:'Reprise du calendrier publié'};
@@ -325,6 +331,7 @@ function charger(annee,fini){
   google.script.run.withSuccessHandler(function(r){D=r;HL=null;BILAN=null;memEcrire('dev610_annee',r.annee&&r.annee.code||'');initialiser();if(fini)fini(true);}).withFailureHandler(function(e){if(fini)fini(false);$('annee').disabled=false;$('etat').innerHTML='<span class="erreur">Chargement impossible : '+esc(e&&e.message||e)+'</span> <button type="button" class="petit" id="reessayer">Réessayer</button>';$('reessayer').onclick=function(){charger(annee);};}).EUC_DEV610_charger({annee:annee});
 }
 function initialiser(){
+  DEFAIRE=[];MOVE=null;if(typeof majDefaire==='function')majDefaire();
   var a=D.annee,y=Number(a.code.slice(0,4));
   $('annee').innerHTML=D.annees.map(function(x){var r=x.code===D.courante?' (en cours)':x.code>D.courante?(x.code.slice(0,4)-D.courante.slice(0,4)===1?' (N+1)':' (N+2)'):'';return '<option value="'+esc(x.code)+'"'+(x.code===a.code?' selected':'')+'>'+esc(x.code+r)+'</option>';}).join('');$('annee').disabled=false;
   /* Le planning va au-delà du 31 août quand une formation finit plus tard (Bachelor en septembre…), trois mois au plus. */
@@ -654,7 +661,7 @@ function modifie(){SALE=true;EDIT=true;APERCU=null;$('resultatPublication').inne
 
 /* ---------- Grille ---------- */
 function rendreGrille(){
-  var lignes=lignesVisibles();LIGNES_G=lignes;
+  var lignes=lignesVisibles();LIGNES_G=lignes;OCCG={};
   if(!lignes.length){$('grille').innerHTML='<p class="note" style="padding:10px">Aucune ligne à afficher : cochez au moins un bloc.</p>';return;}
   var appels={};EUC_DEV610_appels_(PER,SEM).forEach(function(a){appels[a.ligne+'|'+a.semaine]=1;});
   var jp={};(D.jours||[]).forEach(function(j){SEM.forEach(function(s){if(j.date>=s.lundi&&j.date<=EUC_DEV610_plus_(s.lundi,6))(jp[s.i]=jp[s.i]||[]).push(j);});});
@@ -691,6 +698,7 @@ function rendreGrille(){
     var memes=function(o){return PER.concat(D.suite||[]).filter(function(p){return p.ligne===l.code&&!evenement(p.type)&&EUC_DEV610_cleType_(p.type)===EUC_DEV610_cleType_(o.p.type)&&(p.complement||'')===(o.p.complement||'');});};
     Object.keys(occ).forEach(function(si){var o=occ[si],s=SEM[Number(si)],ps=memes(o),m=[];for(var k=0;k<5;k++){var j=EUC_DEV610_plus_(s.lundi,k);m.push(ps.some(function(p){return p.debut<=j&&p.fin>=j;})?1:(FERIES[j]||(D.vacances||[]).some(function(v){return v.debut<=j&&v.fin>=j;})?2:0));}
       o.masque=m;o.entiere=m.indexOf(0)<0;o.cle=EUC_DEV610_cleType_(o.p.type)+'|'+(o.p.complement||'')+'|'+(o.suite?1:0);});
+    OCCG[li]=occ;
     Object.keys(occ).map(Number).sort(function(a,b){return a-b;}).forEach(function(si){var o=occ[si],av=occ[si-1];o.suiteBande=!!(av&&av.entiere&&o.entiere&&av.cle===o.cle);});
     Object.keys(occ).map(Number).sort(function(a,b){return b-a;}).forEach(function(si){var o=occ[si],ap=occ[si+1];o.n=o.entiere?(ap&&ap.suiteBande?ap.n+1:1):1;});
     corps+='<tr class="'+(zebre%2?'':'zb')+'"><td class="lib" title="'+esc(l.libelle+' · '+l.classePfmp)+'">'+esc(etiquette(l))+'</td><td class="lib2" title="'+esc(supports(l))+'">'+celluleSupports(l)+'</td>'+SEM.map(function(s){
@@ -714,9 +722,40 @@ function rendreGrille(){
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.pf'),box=$('infoFerie');if(box)box.remove();if(!b)return;e.stopPropagation();
   var d=document.createElement('div');d.id='infoFerie';d.innerHTML='<b>Jours fériés</b><br>'+FE_SEM[Number(b.dataset.fe)].liste.map(esc).join('<br>');document.body.appendChild(d);var r=b.getBoundingClientRect();d.style.left=Math.min(window.innerWidth-270,r.left)+'px';d.style.top=(r.bottom+6)+'px';});
 function cellule(e){var t=e.target.closest&&e.target.closest('td.c');return t?{l:Number(t.dataset.l),s:Number(t.dataset.s)}:null;}
-$('grille').addEventListener('pointerdown',function(e){var c=cellule(e);if(!c||e.button!==0)return;e.preventDefault();if(!(e.ctrlKey||e.metaKey))SEL=[];DRAG={l1:c.l,s1:c.s,l2:c.l,s2:c.s};SEL.push(DRAG);marquerSelection();});
-$('grille').addEventListener('pointerover',function(e){if(!DRAG)return;var c=cellule(e);if(!c)return;DRAG.l2=c.l;DRAG.s2=c.s;marquerSelection();});
-document.addEventListener('pointerup',function(){if(DRAG){DRAG=null;marquerSelection();}});
+$('grille').addEventListener('pointerdown',function(e){var c=cellule(e);if(!c||e.button!==0)return;if(modeDeplacer()){e.preventDefault();debutDeplacement(c,e.shiftKey);return;}e.preventDefault();if(!(e.ctrlKey||e.metaKey))SEL=[];DRAG={l1:c.l,s1:c.s,l2:c.l,s2:c.s};SEL.push(DRAG);marquerSelection();});
+$('grille').addEventListener('pointerover',function(e){if(MOVE){var cm=cellule(e);if(cm){MOVE.d=cm.s-MOVE.s0;apercuDeplacement();}return;}if(!DRAG)return;var c=cellule(e);if(!c)return;DRAG.l2=c.l;DRAG.s2=c.s;marquerSelection();});
+document.addEventListener('pointerup',function(){if(MOVE){finDeplacement();return;}if(DRAG){DRAG=null;marquerSelection();}});
+/* DEV757 : déplacement d'un bloc à la souris (mode « Déplacer les blocs »), sur sa ligne, par semaines entières.
+ * Bloc attrapé : la période et les événements (appels, visites…) compris dans ses dates ; Maj enfoncée : le bloc et toute
+ * la suite de la ligne. Les semaines d'arrivée remplacent ce qui s'y trouvait (comme « Placer »). Rien n'est écrit dans
+ * Grist avant « Enregistrer la version » ; « Annuler le dernier déplacement » (ou Ctrl+Z) revient en arrière. */
+function modeDeplacer(){var m=$('modeDeplacer');return !!(m&&m.checked);}
+function blocsDuDeplacement(code,p,suite){return PER.filter(function(x){if(x.ligne!==code)return false;if(suite)return x.fin>=p.debut;return x===p||(evenement(x.type)&&x.debut>=p.debut&&x.fin<=p.fin);});}
+function deplacerPeriodes_(per,code,blocs,jours){var moved=blocs.map(function(x){return Object.assign({},x,{debut:EUC_DEV610_plus_(x.debut,jours),fin:EUC_DEV610_plus_(x.fin,jours),origine:'GRILLE',regle:null});});
+  return {reste:per.filter(function(x){return blocs.indexOf(x)<0;}),moved:moved};}
+function debutDeplacement(c,suite){var o=OCCG[c.l]&&OCCG[c.l][c.s];
+  if(!o||o.suite){montrerDepl(o&&o.suite?'Ce bloc appartient à l’année suivante : déplacez-le depuis cette année-là.':'Cliquez sur un bloc coloré pour le déplacer.');return;}
+  var l=LIGNES_G[c.l];MOVE={li:c.l,s0:c.s,d:0,code:l.code,p:o.p,blocs:blocsDuDeplacement(l.code,o.p,suite),suite:suite};document.body.classList.add('deplEnCours');apercuDeplacement();}
+function semainesCibles(){var out={},hors=false,vac=0;MOVE.blocs.forEach(function(x){if(evenement(x.type))return;semainesDe(x).forEach(function(w){var t=w+MOVE.d;if(t<0||t>=SEM.length){hors=true;return;}if(!out[t]){out[t]=1;if(SEM[t].vacances)vac++;}});});return {sem:out,hors:hors,vac:vac};}
+function apercuDeplacement(){if(!MOVE)return;var c=semainesCibles(),src={};MOVE.blocs.forEach(function(x){if(!evenement(x.type))semainesDe(x).forEach(function(w){src[w]=1;});});
+  Array.prototype.forEach.call(document.querySelectorAll('table.g td.c'),function(td){var mine=Number(td.dataset.l)===MOVE.li,si=Number(td.dataset.s);td.classList.toggle('depl',mine&&MOVE.d!==0&&!!c.sem[si]);td.classList.toggle('deplSource',mine&&MOVE.d!==0&&!!src[si]&&!c.sem[si]);td.classList.toggle('deplHors',mine&&c.hors&&(si===0||si===SEM.length-1));});
+  var p=MOVE.p,j=MOVE.d*7,n=Math.abs(MOVE.d);
+  montrerDepl(MOVE.d===0?'Faites glisser '+(MOVE.suite?'le bloc et la suite de la ligne':'le bloc')+' « '+EUC_DEV610_libelleType_(p)+' » vers la gauche ou la droite.':
+    (c.hors?'Impossible : le bloc sortirait du planning de cette année.':(MOVE.d>0?'+':'−')+n+' semaine'+(n>1?'s':'')+' : '+EUC_DEV610_libelleType_(p)+' du '+dfr(EUC_DEV610_plus_(p.debut,j))+' au '+dfr(EUC_DEV610_plus_(p.fin,j))+(MOVE.blocs.length>1?' (+'+(MOVE.blocs.length-1)+' autre(s) élément(s))':'')+(c.vac?' — attention : '+c.vac+' semaine(s) de vacances':'')+'. Relâchez pour déplacer.'));}
+function montrerDepl(t){var z=$('deplInfo');if(!z)return;z.hidden=!t;z.textContent=t||'';}
+function finDeplacement(){var m=MOVE,c=m?semainesCibles():null;MOVE=null;document.body.classList.remove('deplEnCours');
+  Array.prototype.forEach.call(document.querySelectorAll('table.g td.c.depl,table.g td.c.deplSource,table.g td.c.deplHors'),function(td){td.classList.remove('depl','deplSource','deplHors');});
+  if(!m||m.d===0){montrerDepl('');return;}
+  if(c.hors){montrerDepl('Déplacement annulé : le bloc sortait du planning de cette année.');return;}
+  DEFAIRE.push(JSON.stringify(PER));if(DEFAIRE.length>30)DEFAIRE.shift();
+  var r=deplacerPeriodes_(PER,m.code,m.blocs,m.d*7);PER=r.reste;retirerSemaines(m.code,c.sem);PER=PER.concat(r.moved).sort(EUC_DEV610_ordrePeriodes_);
+  modifie();majDefaire();var p=r.moved[m.blocs.indexOf(m.p)]||r.moved[0];
+  montrerDepl('Déplacé : '+EUC_DEV610_libelleType_(p)+' du '+dfr(p.debut)+' au '+dfr(p.fin)+(c.vac?' (dont '+c.vac+' semaine(s) de vacances)':'')+'. Pensez à « Enregistrer la version ».');}
+function majDefaire(){var b=$('defaire');if(b)b.hidden=!DEFAIRE.length;}
+function defaireDeplacement(){if(!DEFAIRE.length)return;PER=JSON.parse(DEFAIRE.pop());modifie();majDefaire();montrerDepl('Dernier déplacement annulé.');}
+$('defaire').onclick=defaireDeplacement;
+$('modeDeplacer').onchange=function(){document.body.classList.toggle('modeDepl',this.checked);SEL=[];marquerSelection();montrerDepl(this.checked?'Mode déplacement : attrapez un bloc coloré et faites-le glisser sur sa ligne (Maj enfoncée : avec toute la suite de la ligne).':'');};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&MOVE){MOVE.d=0;finDeplacement();return;}var t=e.target&&e.target.tagName;if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.key==='z'||e.key==='Z')&&DEFAIRE.length&&!/INPUT|TEXTAREA|SELECT/.test(t||'')){e.preventDefault();defaireDeplacement();}});
 function cellulesSelection(){var out={};SEL.forEach(function(r){for(var l=Math.min(r.l1,r.l2);l<=Math.max(r.l1,r.l2);l++)for(var s=Math.min(r.s1,r.s2);s<=Math.max(r.s1,r.s2);s++)(out[l]=out[l]||{})[s]=1;});return out;}
 function marquerSelection(){var cs=cellulesSelection(),n=0,nl=0;Array.prototype.forEach.call(document.querySelectorAll('table.g td.c'),function(td){var on=!!(cs[td.dataset.l]&&cs[td.dataset.l][td.dataset.s]);td.classList.toggle('sel',on);});
   Object.keys(cs).forEach(function(l){nl++;n+=Object.keys(cs[l]).length;});

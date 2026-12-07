@@ -1,5 +1,11 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 7 décembre 2026 — DEV757 : plannings — déplacer les blocs à la souris
+
+- « Planning général » (`?page=plannings-pfmp`) : case « ✥ Déplacer les blocs » dans la barre de la grille. En mode déplacement, on attrape un bloc coloré et on le fait glisser sur sa ligne, par semaines entières : aperçu hachuré des semaines d'arrivée, bandeau « +3 semaines : ENT du … au … », vacances couvertes signalées, refus si le bloc sortirait du planning de l'année. Les événements compris dans le bloc (appels, visites…) suivent ; Maj (⇧) enfoncée : le bloc et toute la suite de la ligne. Les semaines d'arrivée remplacent ce qui s'y trouvait, comme « Placer ». Le bloc devient « placé à la main » (jamais déplacé par « Générer depuis les règles »).
+- « Annuler le dernier déplacement » (ou Ctrl+Z), Échap pendant le glisser. Hors du mode, la sélection et « Placer » sont inchangés. Les blocs de l'année suivante (suite d'un cycle) ne se déplacent que depuis leur année. Rien n'est écrit dans Grist avant « Enregistrer la version ».
+- Tests : `tests/run-dev757-tests.js` (4, données fictives).
+
 ## Mise à jour du 7 décembre 2026 — DEV756 : l'élève ne peut plus se déclarer responsable ou tuteur
 
 - Constat (formulaire du QR code) : un élève au nom composé écrit avec un double tiret dans Pronote a saisi son nom avec un espace comme responsable et tuteur, fonction « Stagiaire », avec son propre courriel. Le contrôle DEV692 comparait les noms en tenant compte des tirets et espaces : la saisie est passée.
