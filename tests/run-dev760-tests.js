@@ -111,4 +111,8 @@ test('dépôt et pages : lien photo renvoyé et mis dans l’accusé ; photo fac
   assert.ok(/phLister\.disabled=true;phLister\.classList\.add\('busy'\);phLister\.innerHTML='<span class="spinner"><\/span>Chargement…'/.test(a));
   assert.ok(/const fin=function\(\)\{fini=true;clearTimeout\(tm\);phLister\.disabled=false/.test(a)&&/120000\);\s*google\.script\.run\.withSuccessHandler\(function\(r\)\{if\(fini\)return;fin\(\);PH=/.test(a));
   assert.ok(/EUC_DEV760_photoAdmin\(\{numero:num\}\)/.test(a));});
+test('verrou d’accès : fonctions de l’élève ouvertes sans compte (lien signé), fonctions du bureau jamais publiques',()=>{
+  const g=require('../scripts/generate-acces-liste.js'),r=g.calculer(path.join(__dirname,'..','apps-script'));
+  ['EUC_DEV760_infos','EUC_DEV760_envoyer','EUC_DEV760_etat'].forEach(f=>assert.ok(r.publiques.includes(f),f));
+  ['EUC_DEV760_photoAdmin','EUC_DEV760_liste'].forEach(f=>assert.ok(!r.publiques.includes(f),f));});
 console.log(n+' tests DEV760 réussis');

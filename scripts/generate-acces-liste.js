@@ -35,6 +35,9 @@ const PAGES_PUBLIQUES = [
   'Espace_Referent_DEV600',
   /* DEV603 : formulaire public de secours (identité par date de naissance, captcha). */
   'Declaration_Entreprise_DEV603',
+  /* DEV760 : photo facultative de la convention (lien signé du dépôt) ; composant inclus dans le formulaire DEV603. */
+  'Photo_Convention_DEV760',
+  'Photo_Convention_Outils_DEV760',
   /* DEV632 : page d'accès des apprentis (code personnel) et des professeurs (demande de lien). */
   'Acces_Alternance_DEV632',
   /* DEV736 : tableau de bord de la direction ; EUC_DEV736_effectifs vérifie lui-même le code direction (ou l'administration). */
