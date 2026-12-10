@@ -243,8 +243,10 @@ function EUC_DEV603_deposer(q) {
     if (enAttente) EUC_ENT_grist('patch', '/tables/' + EUC_V160_TABLE_ + '/records', { records: [{ id: enAttente.id, fields: fields }] });
     else EUC_ENT_grist('post', '/tables/' + EUC_V160_TABLE_ + '/records', { records: [{ fields: fields }] });
   } finally { lock.releaseLock(); }
-  EUC_DEV603_accuseDepot_(emailEleve, eleve, c.nom, numero, ent.raisonSociale, periode.libelle, false, c.id, { ent: ent, resp: resp, tut: tut, tuteurEstResponsable: q.tuteurEstResponsable === true, periode: periode, fiche: ef });
-  return { ok: true, numero: numero, remplace: !!enAttente, entreprise: ent.raisonSociale, periode: periode.libelle, courriel: emailEleve ? emailEleve.replace(/^(.).*(@.*)$/, '$1…$2') : '' };
+  /* DEV760 : lien signé vers la page « photo de la convention » (facultative), aussi dans l'accusé de dépôt. */
+  var photoJeton = typeof EUC_DEV760_jeton_ === 'function' ? EUC_DEV760_jeton_(numero) : '', photoLien = photoJeton ? EUC_DEV760_lien_(numero) : '';
+  EUC_DEV603_accuseDepot_(emailEleve, eleve, c.nom, numero, ent.raisonSociale, periode.libelle, false, c.id, { ent: ent, resp: resp, tut: tut, tuteurEstResponsable: q.tuteurEstResponsable === true, periode: periode, fiche: ef, photoLien: photoLien });
+  return { ok: true, photoJeton: photoJeton, photoLien: photoLien, photoMessage: typeof EUC_DEV760_message_ === 'function' ? EUC_DEV760_message_() : '', numero: numero, remplace: !!enAttente, entreprise: ent.raisonSociale, periode: periode.libelle, courriel: emailEleve ? emailEleve.replace(/^(.).*(@.*)$/, '$1…$2') : '' };
 }
 
 /* ---------- Après validation par l'administration : numéro de convention à l'élève ---------- */

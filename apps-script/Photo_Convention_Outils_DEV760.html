@@ -1,0 +1,63 @@
+<!-- DEV760 : photo facultative de la convention (formulaire « Enregistrer ma PFMP » et page photo). Inclus par les deux pages. -->
+<style>
+.p760{margin-top:14px;padding:12px 14px;border:2px solid #93c5fd;border-radius:12px;background:#eff6ff;color:#16302a;text-align:left}
+.p760 h3{margin:0 0 6px;font-size:16px;color:#1e40af}
+.p760 .assid760{margin:8px 0;padding:8px 10px;border-left:4px solid #b45309;background:#fffbeb;color:#7a2e0e;font-weight:700;border-radius:4px}
+.p760 .qr760{display:inline-block;background:#fff;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:6px}
+.p760 img.apercu760{max-width:240px;max-height:240px;border:1px solid #cbd5e1;border-radius:8px;display:block;margin-top:8px}
+.p760 input[type=file]{width:100%;margin-top:6px;padding:8px;border:1px dashed #60a5fa;border-radius:8px;background:#fff;font:inherit}
+.p760 details{margin-top:10px}.p760 summary{cursor:pointer;font-weight:700;color:#1e40af}
+.p760 .etat760{margin-top:8px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){'use strict';
+function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function msg(e){return String(e&&e.message||e||'Erreur inconnue').replace(/^(?:Exception|Error):\s*/,'');}
+function jjmm(s){var m=/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}:\d{2}))?/.exec(String(s||''));return m?m[3]+'/'+m[2]+'/'+m[1]+(m[4]?' à '+m[4]:''):String(s||'');}
+/* Photo réduite dans le navigateur : 1600 px au plus, JPEG, environ 300 Ko (jamais plus de 600 Ko). */
+function reduire(file,ok,ko){
+  if(!file)return ko(new Error('Choisis ou prends une photo.'));
+  if(file.type&&!/^image\//.test(file.type))return ko(new Error('Ce fichier n’est pas une photo.'));
+  var url=URL.createObjectURL(file),img=new Image();
+  img.onload=function(){try{var w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+    var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    var q=0.72,d=c.toDataURL('image/jpeg',q);while(d.length>600000&&q>0.35){q-=0.1;d=c.toDataURL('image/jpeg',q);}ok(d);}catch(e){ko(e);}};
+  img.onerror=function(){URL.revokeObjectURL(url);ko(new Error('Photo illisible : prends la photo directement avec l’appareil photo du téléphone.'));};
+  img.src=url;}
+/* Appel serveur avec délai maximal. */
+function appel(fn,arg,ok,ko,ms){var fini=false,minu=setTimeout(function(){if(fini)return;fini=true;ko(new Error('Le serveur ne répond pas : vérifie ta connexion puis réessaie.'));},ms||90000);
+  google.script.run.withSuccessHandler(function(r){if(fini)return;fini=true;clearTimeout(minu);ok(r);}).withFailureHandler(function(e){if(fini)return;fini=true;clearTimeout(minu);ko(e);})[fn](arg);}
+var ORDI=!!(window.matchMedia&&window.matchMedia('(pointer:fine)').matches);
+/* Zone « photo de la convention » : o = { jeton, lien, message, photoLe, titre }. */
+window.EUC760_zone=function(host,o){
+  if(!host||!o||!o.jeton)return null;
+  var z=document.createElement('div');z.className='p760';z.setAttribute('data-p760','1');
+  z.innerHTML='<h3>📷 '+esc(o.titre||'Photo de ta convention (facultatif)')+'</h3>'+
+    '<p style="margin:0">Quand ta convention est remplie, photographie <b>la page où sont écrits les noms du responsable et du tuteur</b>. Une seule photo, bien à plat et lisible. Ce n’est pas obligatoire.</p>'+
+    (o.message?'<p class="assid760">'+esc(o.message)+'</p>':'')+
+    '<div class="etat760" role="status" aria-live="polite"></div>'+
+    '<label style="display:block;margin-top:8px;font-weight:700">Photo de la page responsable et tuteur<input type="file" accept="image/*" class="fichier760"></label>'+
+    '<img class="apercu760" alt="Aperçu de la photo" hidden>'+
+    '<button type="button" class="plein envoyer760" disabled>Envoyer la photo</button>'+
+    (o.lien?'<details class="ordi760"'+(ORDI?' open':'')+'><summary>Je suis sur un ordinateur, sans scanner</summary><p style="margin:6px 0">Scanne ce QR code avec ton téléphone : prends la photo et envoie-la depuis le téléphone. Cette page se met à jour toute seule quand la photo est arrivée.</p><div class="qr760"></div><p class="note" style="margin:6px 0 0;word-break:break-all">Lien (aussi dans ton courriel de dépôt) : <a target="_blank" rel="noopener" href="'+esc(o.lien)+'">'+esc(o.lien)+'</a></p></details>':'');
+  host.appendChild(z);
+  var etat=z.querySelector('.etat760'),f=z.querySelector('.fichier760'),b=z.querySelector('.envoyer760'),ap=z.querySelector('.apercu760'),DONNEE='',suivi=null,LIB='Envoyer la photo';
+  function recue(le,remplacee){etat.innerHTML='<span class="ok">✓ Photo '+(remplacee?'remplacée':'reçue')+(le?' le '+esc(jjmm(le)):'')+'.</span> <span class="note">Tu peux en envoyer une autre si elle est floue : elle remplacera la précédente.</span>';LIB='Remplacer la photo';if(!b.disabled)b.textContent=LIB;arreter();}
+  function arreter(){if(suivi){clearInterval(suivi);suivi=null;}}
+  function libre(){b.disabled=!DONNEE;b.textContent=LIB;}
+  if(o.photoLe)recue(o.photoLe);
+  if(o.lien){var q=z.querySelector('.qr760');try{new QRCode(q,{text:o.lien,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});}catch(e){q.innerHTML='<a href="'+esc(o.lien)+'">Ouvrir la page photo</a>';}}
+  /* Ordinateur : la photo envoyée par le téléphone est détectée (toutes les 8 s, 20 minutes au plus, page visible). */
+  if(o.lien&&!o.photoLe){var t0=Date.now(),occ=false;suivi=setInterval(function(){if(Date.now()-t0>1200000){arreter();return;}if(document.hidden||occ)return;occ=true;
+    appel('EUC_DEV760_etat',{jeton:o.jeton},function(r){occ=false;if(r&&r.photoLe)recue(r.photoLe);},function(){occ=false;},30000);},8000);}
+  f.onchange=function(){DONNEE='';ap.hidden=true;b.disabled=true;var fi=f.files&&f.files[0];if(!fi)return;
+    etat.innerHTML='<span class="note"><span class="spin"></span>Préparation de la photo…</span>';
+    reduire(fi,function(d){DONNEE=d;ap.src=d;ap.hidden=false;etat.innerHTML='<span class="note">Photo prête ('+Math.round(d.length*0.75/1024)+' Ko). Vérifie que les noms sont lisibles, puis envoie-la.</span>';libre();},
+      function(e){etat.innerHTML='<span class="erreur">'+esc(msg(e))+'</span>';});};
+  b.onclick=function(){if(!DONNEE||b.disabled)return;b.disabled=true;b.innerHTML='<span class="spin"></span>Envoi de la photo…';f.disabled=true;
+    appel('EUC_DEV760_envoyer',{jeton:o.jeton,image:DONNEE,depuis:ORDI?'ordinateur':'téléphone'},function(r){f.disabled=false;f.value='';DONNEE='';ap.hidden=true;recue(r&&r.photoLe,r&&r.remplacee);libre();},
+      function(e){f.disabled=false;libre();etat.innerHTML='<span class="erreur">'+esc(msg(e))+'</span><br><span class="note">Ta déclaration est bien enregistrée : la photo peut être envoyée plus tard avec le lien de ton courriel.</span>';});};
+  return z;};
+})();
+</script>

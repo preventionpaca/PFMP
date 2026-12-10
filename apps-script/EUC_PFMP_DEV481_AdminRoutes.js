@@ -7,6 +7,8 @@
  */
 function EUC_DEV481_routeAccueil_(e) {
   var page = String(e && e.parameter && e.parameter.page || '').toLowerCase();
+  /* DEV760 : page « photo de la convention » par l'enveloppe enregistrer-pfmp, qui ne transmet que la page « pfmp » et ses paramètres (k, token). */
+  if (page === 'pfmp' && e.parameter.k === 'photo' && e.parameter.token && typeof EUC_DEV760_afficher === 'function') return EUC_DEV760_afficher(e);
 
   switch (page) {
     case 'admin-pfmp':
@@ -97,6 +99,8 @@ function EUC_DEV481_routeAccueil_(e) {
       return EUC_DEV600_afficher(e);
     case 'declaration-entreprise':
       return EUC_DEV603_afficher(e);
+    case 'photo-convention':
+      return EUC_DEV760_afficher(e);
     case 'listes-eleves-pfmp':
       return EUC_DEV578_afficherListesEleves(e);
 

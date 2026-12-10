@@ -119,6 +119,14 @@
     <div id="lsResultats" class="cn-wrap"></div>
   </section>
 
+  <!-- DEV760 : photos (facultatives) des conventions déposées en ligne : liste des dépôts avec ou sans photo. -->
+  <section class="card" id="photosV760">
+    <h2>Photos des conventions (dépôts en ligne)</h2>
+    <div class="sub">Photo facultative envoyée par l’élève après « Déclarer mon entreprise » : la page de la convention où figurent les noms du responsable et du tuteur. « Ouvrir » affiche la photo à côté des noms saisis, pour les comparer et corriger si besoin. Photos conservées dans un dossier Drive privé de l’administration jusqu’à la fin de l’année scolaire.</div>
+    <div style="margin-top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button id="phLister" class="primary" type="button">Lister les dépôts en ligne</button><label style="font-weight:600"><input type="checkbox" id="phSans" style="width:auto;margin:0 6px 0 0;vertical-align:middle">Sans photo seulement</label><input id="phTexte" autocomplete="off" placeholder="Élève, classe, entreprise, n°…" style="max-width:280px"> <span id="phEtat" class="sub" role="status" aria-live="polite"></span></div>
+    <div id="phResultats" class="cn-wrap"></div>
+  </section>
+
   <!-- DEV694 : dépôt en ligne (« Déclarer mon entreprise », n° …-S…) : corrigé ici, sans créer de convention. -->
   <section class="card hidden" id="depotV694" aria-live="polite">
     <style>.dep-grid{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:10px;margin-top:8px}.dep-grid label{font-size:13px;font-weight:700}.dep-grid input{margin-top:4px;padding:9px 10px}.dep-role{margin:16px 0 0;font-size:16px}.dep-hist{margin-top:14px;font-size:13px}.dep-hist li{margin:4px 0}@media(max-width:900px){.dep-grid{grid-template-columns:1fr 1fr}}</style>
@@ -128,6 +136,8 @@
     <div id="depCorps" class="hidden">
       <div class="identity" style="margin-top:12px"><div class="info"><span>Jeune</span><b id="depEleve">—</b></div><div class="info"><span>Classe</span><b id="depClasse">—</b></div><div class="info"><span>Entreprise</span><b id="depEntreprise">—</b></div><div class="info"><span>Période PFMP</span><b id="depPeriode">—</b></div></div>
       <div class="dep-grid" style="margin-top:12px"><label>SIRET de l’entreprise (ou NIS à Monaco)<input data-dep="Entreprise_identifiant" autocomplete="off" placeholder="14 chiffres, ou NIS ex. 7112B19343"></label></div>
+      <!-- DEV760 : photo de la convention envoyée par l'élève, à comparer aux noms saisis. -->
+      <div id="depPhoto760" style="margin-top:12px;padding:10px 12px;border:1px solid #c7d7fe;border-radius:10px;background:#f5f8ff"><b>Photo de la convention</b> <span id="depPhotoEtat760" class="sub"></span><div id="depPhotoImg760"></div></div>
       <h3 class="dep-role">Responsable de l’entreprise</h3>
       <div class="dep-grid"><label>Prénom<input data-dep="Responsable_prenom" autocomplete="off"></label><label>Nom<input data-dep="Responsable_nom" autocomplete="off"></label><label>Fonction<input data-dep="Responsable_fonction" autocomplete="off"></label><label>Téléphone<input data-dep="Responsable_telephone" inputmode="tel" autocomplete="off"></label><label>Courriel<input data-dep="Responsable_courriel" type="email" autocomplete="off"></label></div>
       <h3 class="dep-role">Tuteur</h3>
@@ -977,7 +987,7 @@ const DOSSIERS_INIT=<?!= dossiersJson ?>;
   const DEP_LIB={prenom:'prénom',nom:'nom',fonction:'fonction',telephone:'téléphone',courriel:'courriel'};
   function depLibelle(k){const r=k.split('_')[0];if(k==='Entreprise_identifiant')return 'SIRET / NIS de l’entreprise';if(k==='Entreprise_officielle')return 'Entreprise officielle (nom et adresse)';return (r==='Tuteur'?'Tuteur':'Responsable')+' — '+(DEP_LIB[k.slice(r.length+1)]||k)}
   function depStatus(t,k){depStatut.className=k||'';depStatut.textContent=t||''}
-  function depRemplir(v){DEP=v;document.getElementById('depNumero').textContent=v.numero?'· '+v.numero:'';document.getElementById('depEleve').textContent=v.eleve||'—';document.getElementById('depClasse').textContent=v.classe||'—';document.getElementById('depEntreprise').textContent=v.entreprise||'—';document.getElementById('depPeriode').textContent=v.periode||'—';
+  function depRemplir(v){DEP=v;if(typeof photo760==="function")photo760(v);document.getElementById('depNumero').textContent=v.numero?'· '+v.numero:'';document.getElementById('depEleve').textContent=v.eleve||'—';document.getElementById('depClasse').textContent=v.classe||'—';document.getElementById('depEntreprise').textContent=v.entreprise||'—';document.getElementById('depPeriode').textContent=v.periode||'—';
     depCarte.querySelectorAll('[data-dep]').forEach(function(i){const k=i.dataset.dep,r=k.split('_')[0];i.value=(v[r]||{})[k.slice(r.length+1)]||''});
     depHist.innerHTML=(v.historique||[]).length?v.historique.map(function(h){return '<li><b>'+esc(dfr(String(h.date||'').slice(0,10)))+'</b> — '+esc(h.auteur||'')+' — '+esc(h.motif||'')+'<br><small>'+Object.keys(h.apres||{}).map(function(k){return esc(depLibelle(k))+' : « '+esc((h.avant||{})[k]||'')+' » → « '+esc(h.apres[k])+' »'}).join(' ; ')+'</small></li>'}).join(''):'<li>Aucune correction.</li>';
     depEtat.textContent=/^(REJETEE|REFUSEE)$/.test(v.decision||'')?'⚠ Dépôt classé sans suite : il n’est ni compté dans le suivi ni proposé dans « Soumissions à traiter ». Pour le reprendre : « Soumissions à traiter » → filtre « Classées sans suite » → « Rouvrir ».':v.dansSuivi?'':'⚠ Entreprise pas encore vérifiée : ce dépôt n’est pas compté dans le suivi tant que le SIRET (ou le NIS) n’est pas corrigé dans « Soumissions à traiter ».';depCorps.classList.remove('hidden');/* DEV755 */document.getElementById('depRuptureBloc').classList.toggle('hidden',/^(REJETEE|REFUSEE)$/.test(v.decision||''));depRuptureMsg('')}
@@ -1016,6 +1026,27 @@ const DOSSIERS_INIT=<?!= dossiersJson ?>;
     google.script.run.withSuccessHandler(function(r){if(fini)return;retour();depRuptureMsg((r&&r.cree?'Dossier créé':'Dossier déjà existant')+' : ouverture sur « Interrompre une PFMP commencée »…','ok');depCarte.classList.add('hidden');DEP=null;ouvrirPourInterruption(r.id)})
       .withFailureHandler(function(e){if(fini)return;retour();depRuptureMsg('Erreur : '+(e&&e.message||e),'err')})
       .EUC_DEV755_dossierPourRupture({id:id})};
+  /* DEV760 : photo du dépôt ouvert (lecture seule) et liste des dépôts avec ou sans photo. */
+  let PHOTO760_NUM='';
+  function photo760(v){const etat=document.getElementById('depPhotoEtat760'),img=document.getElementById('depPhotoImg760'),num=String(v&&v.numero||'');PHOTO760_NUM=num;img.innerHTML='';
+    if(!/^PFMP-\d{4}-S\d+$/.test(num)){etat.textContent='— sans objet pour ce dépôt.';return}
+    etat.innerHTML='<span class="spinner"></span>Recherche de la photo…';let fini=false;const tm=setTimeout(function(){if(fini||PHOTO760_NUM!==num)return;fini=true;etat.textContent='— la photo n’a pas répondu à temps : rouvrez le dépôt.'},60000);
+    google.script.run.withSuccessHandler(function(r){if(fini||PHOTO760_NUM!==num)return;fini=true;clearTimeout(tm);
+        if(!r||!r.photo){etat.textContent='— aucune photo reçue (facultative).';return}
+        etat.textContent='— reçue le '+dfr(String(r.recueLe||'').slice(0,10))+String(r.recueLe||'').slice(10)+(r.depuis?' (depuis un '+r.depuis+')':'')+'. Comparez les noms ci-dessous avec la photo.';
+        img.innerHTML='<img src="'+esc(r.image)+'" alt="Photo de la convention '+esc(num)+'" title="Cliquer pour agrandir ou réduire" style="max-width:100%;max-height:520px;margin-top:8px;border:1px solid #cbd5e1;border-radius:8px;cursor:zoom-in">';const im=img.querySelector('img');im.onclick=function(){const g=im.style.maxHeight!=='none';im.style.maxHeight=g?'none':'520px';im.style.cursor=g?'zoom-out':'zoom-in'}})
+      .withFailureHandler(function(e){if(fini||PHOTO760_NUM!==num)return;fini=true;clearTimeout(tm);etat.textContent='— erreur : '+(e&&e.message||e)})
+      .EUC_DEV760_photoAdmin({numero:num})}
+  window.photo760=photo760;
+  const phLister=document.getElementById('phLister'),phEtat=document.getElementById('phEtat'),phRes=document.getElementById('phResultats'),phSans=document.getElementById('phSans'),phTexte=document.getElementById('phTexte');let PH=null;
+  function phRendre(){if(!PH)return;const t=phTexte.value.trim().toLowerCase(),l=PH.lignes.filter(function(x){return(!phSans.checked||!x.photoLe)&&(!t||[x.numero,x.eleve,x.classe,x.entreprise,x.periode].join(' ').toLowerCase().indexOf(t)>=0)});
+    phEtat.textContent=PH.lignes.length+' dépôt(s) en ligne · '+PH.sansPhoto+' sans photo · '+l.length+' affiché(s)';
+    phRes.innerHTML=l.length?'<table class="cn-table"><thead><tr><th>Classe</th><th>Élève</th><th>Période</th><th>Entreprise</th><th>N°</th><th>Photo</th><th></th></tr></thead><tbody>'+l.map(function(x){return '<tr><td>'+esc(x.classe)+'</td><td>'+esc(x.eleve)+'</td><td>'+esc(x.periode)+'</td><td>'+esc(x.entreprise)+'</td><td>'+esc(x.numero)+'</td><td>'+(x.photoLe?'✓ '+esc(dfr(x.photoLe.slice(0,10))):'<b style="color:#b42318">aucune</b>')+'</td><td><button type="button" class="secondary" data-ph="'+esc(x.numero)+'">Ouvrir</button></td></tr>'}).join('')+'</tbody></table>':'<div class="sub" style="margin-top:8px">Aucun dépôt à afficher.</div>';
+    phRes.querySelectorAll('[data-ph]').forEach(function(b){b.onclick=function(){ouvrirDepot({numero:b.dataset.ph})}})}
+  phSans.onchange=phRendre;phTexte.oninput=phRendre;
+  phLister.onclick=function(){if(phLister.disabled)return;const old=phLister.innerHTML;phLister.disabled=true;phLister.classList.add('busy');phLister.innerHTML='<span class="spinner"></span>Chargement…';phEtat.textContent='';let fini=false;
+    const fin=function(){fini=true;clearTimeout(tm);phLister.disabled=false;phLister.classList.remove('busy');phLister.innerHTML=old};const tm=setTimeout(function(){if(fini)return;fin();phEtat.textContent='La liste n’a pas répondu à temps : relancez-la.'},120000);
+    google.script.run.withSuccessHandler(function(r){if(fini)return;fin();PH=r||{lignes:[],sansPhoto:0};phRendre()}).withFailureHandler(function(e){if(fini)return;fin();phEtat.textContent='Erreur : '+(e&&e.message||e)}).EUC_DEV760_liste({annee:schoolYearSelect.value})};
   if(C.depot)ouvrirDepot({id:C.depot});
   else if(C.dossier){const id=Number(C.dossier),cible=dossiers.find(function(d){return Number(d.id)===id})||{id:id};selected=cible;search.value=label(cible);selectedHint.textContent='Sélectionné : '+label(cible);openBtn.disabled=false;openBtn.onclick();
     const t0=Date.now(),iv=setInterval(function(){if(!detail.classList.contains('hidden')){clearInterval(iv);const c=document.getElementById('correctionAdminV149');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});}else if(Date.now()-t0>60000)clearInterval(iv);},300);}

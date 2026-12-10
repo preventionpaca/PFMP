@@ -274,6 +274,10 @@ function EUC_DEV649_accuseComplet_(email, eleve, classe, numero, probleme, class
       signature: 'Bureau des formations et des entreprises — bureau G205\nLycée Les Eucalyptus'
     };
     var r = EUC_DEV649_recap_(info), sujet = (probleme ? '[À traiter au bureau G205] ' : '[Dépôt] ') + numero + ' — ' + T(eleve.prenom) + ' ' + T(eleve.nom) + ' (' + T(classe) + ')';
+    /* DEV760 : lien vers la page « photo de la convention » (facultative) et message sur l'assiduité, dans l'accusé de l'élève seulement
+     * (rEquipe : récapitulatif sans ce lien pour le courriel de secours de l'équipe). */
+    var rEquipe = r;
+    if (detail.photoLien && typeof EUC_DEV760_ajouterAuCourriel_ === 'function') r = EUC_DEV760_ajouterAuCourriel_(r.texte, r.html, detail.photoLien);
     var copie = EUC_DEV649_copieDepots_();
     if (typeof EUC_DEV603_ppEmails_ === 'function') copie = copie.concat(EUC_DEV603_ppEmails_(classeId));
     copie = copie.filter(function(v, i, a) { return v && a.indexOf(v) === i && v !== T(email).toLowerCase(); });
@@ -284,7 +288,7 @@ function EUC_DEV649_accuseComplet_(email, eleve, classe, numero, probleme, class
      * DEV671 : ce courriel part en arrière-plan (le tableau prend du temps) : l'élève a sa confirmation tout de suite. */
     if (copie.length && typeof EUC_DEV671_expedier_ === 'function' && typeof EUC_DEV663_recapEquipe_ === 'function') EUC_DEV671_expedier_({ to: copie.join(','), subject: sujet,
       differe: { to: copie.join(','), subject: sujet, name: 'Lycée Les Eucalyptus — PFMP', info: info, classeId: classeId, periodeId: detail.periode && detail.periode.id, eleveId: eleve.id, numero: numero } });
-    else if (copie.length) MailApp.sendEmail({ to: copie.join(','), name: 'Lycée Les Eucalyptus — PFMP', subject: sujet, body: r.texte, htmlBody: r.html });
+    else if (copie.length) MailApp.sendEmail({ to: copie.join(','), name: 'Lycée Les Eucalyptus — PFMP', subject: sujet, body: rEquipe.texte, htmlBody: rEquipe.html });
   } catch (e) { console.log('DEV649 accusé : ' + (e && e.message || e)); }
 }
 

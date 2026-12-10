@@ -142,6 +142,8 @@ select:focus{outline:3px solid #9fd8c9;outline-offset:1px;border-color:#07866e}
     <h3>Responsable de l’entreprise</h3><p class="role-aide" style="margin:2px 0 10px;color:#5b6b7f;font-size:14px;line-height:1.35">La personne qui dirige l’entreprise (ou le service) qui t’accueille. <b>Ce n’est pas ton responsable légal</b> (parent ou personne qui s’occupe de toi).</p><div id="resp"></div>
     <label style="font-weight:400"><input type="checkbox" id="meme" style="width:auto"> Le tuteur de stage est aussi le responsable de l’entreprise</label>
     <div id="blocTuteur"><h3>Tuteur de stage</h3><p class="role-aide" style="margin:2px 0 10px;color:#5b6b7f;font-size:14px;line-height:1.35">La personne de l’entreprise qui t’encadre pendant le stage. <b>Ce n’est pas ton tuteur légal</b> ni un parent.</p><div id="tut"></div></div>
+    <!-- DEV760 : message sur l'assiduité (texte modifiable : propriété EUC_DEV760_MESSAGE). -->
+    <p id="assid760" style="margin:14px 0 0;padding:8px 10px;border-left:4px solid #b45309;background:#fffbeb;color:#7a2e0e;font-weight:700;border-radius:4px"><?= typeof EUC_DEV760_message_ === 'function' ? EUC_DEV760_message_() : '' ?></p>
     <button type="button" class="plein" id="b4">Envoyer ma déclaration</button><p id="m4" role="status"></p>
   </section>
 
@@ -297,7 +299,7 @@ personne('resp');personne('tut');
 $('meme').onchange=function(){$('blocTuteur').hidden=this.checked;};
 $('b4').onclick=function(){var b=this;$('m4').textContent='';occupe(b,'Envoi…');
   appel('EUC_DEV603_deposer',{jeton:JETON,periodeId:Number($('periode').value),emailEleve:$('emailEleve').value.trim(),siret:SIRET,reponseApi:REPONSE_API,enseigne:$('enseigne').value.trim(),nonDiffusible:ND?{nom:$('ndNom').value.trim(),adresse:$('ndAdr').value.trim(),codePostal:$('ndCp').value.trim(),commune:$('ndVille').value.trim()}:null,lieu:lireLieu(''),responsable:lirePersonne('resp'),tuteurEstResponsable:$('meme').checked,tuteur:lirePersonne('tut')},
-    function(r){libre(b);$('recu').innerHTML=(r.remplace?'<p class="note"><b>Tu avais déjà fait un dépôt pour cette période : il a été mis à jour, sous le même numéro. Inutile de le renvoyer.</b></p>':'')+(r.essai?'<p class="erreur">Mode essai : ce dépôt apparaît dans « Soumissions reçues » mais ne peut pas être validé.</p>':'')+'<p>Numéro d’enregistrement de ta convention :<br><b style="font-size:24px">'+esc(r.numero)+'</b></p><p class="erreur">Recopie ce numéro sur ta convention.</p><p>Entreprise : <b>'+esc(r.entreprise)+'</b><br>Période : '+esc(r.periode)+'</p><p>Le bureau des entreprises va vérifier ta déclaration ; tu seras prévenu(e) par courriel quand elle sera validée. Le numéro ne changera pas.</p>'+(r.courriel?'<p class="note">Ce numéro t’a aussi été envoyé à '+esc(r.courriel)+'.</p>':'');etape(5);},
+    function(r){libre(b);$('recu').innerHTML=(r.remplace?'<p class="note"><b>Tu avais déjà fait un dépôt pour cette période : il a été mis à jour, sous le même numéro. Inutile de le renvoyer.</b></p>':'')+(r.essai?'<p class="erreur">Mode essai : ce dépôt apparaît dans « Soumissions reçues » mais ne peut pas être validé.</p>':'')+'<p>Numéro d’enregistrement de ta convention :<br><b style="font-size:24px">'+esc(r.numero)+'</b></p><p class="erreur">Recopie ce numéro sur ta convention.</p><p>Entreprise : <b>'+esc(r.entreprise)+'</b><br>Période : '+esc(r.periode)+'</p><p>Le bureau des entreprises va vérifier ta déclaration ; tu seras prévenu(e) par courriel quand elle sera validée. Le numéro ne changera pas.</p>'+(r.courriel?'<p class="note">Ce numéro t’a aussi été envoyé à '+esc(r.courriel)+'.</p>':'');/* DEV760 */if(r.photoJeton&&window.EUC760_zone)EUC760_zone($('recu'),{jeton:r.photoJeton,lien:r.photoLien,message:r.photoMessage});etape(5);},
     function(e){libre(b);erreur('m4',e);});};
 
 appel('EUC_DEV603_classes',{},function(r){CAPTCHA=r.captcha.jeton;$('captchaImg').src=r.captcha.image;
@@ -308,5 +310,6 @@ appel('EUC_DEV603_classes',{},function(r){CAPTCHA=r.captcha.jeton;$('captchaImg'
 <?!= HtmlService.createHtmlOutputFromFile('Saisie_Contacts_DEV691').getContent() ?>
 <?!= HtmlService.createHtmlOutputFromFile('Contacts_Connus_DEV717').getContent() ?>
 <?!= EUC_ENT_inclure('Etablissements_DEV707') ?>
+<?!= HtmlService.createHtmlOutputFromFile('Photo_Convention_Outils_DEV760').getContent() ?>
 </body>
 </html>
