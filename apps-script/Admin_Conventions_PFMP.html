@@ -67,6 +67,20 @@
     }
   .warn707{display:block;margin-top:4px;color:#92400e;font-weight:600}.warn707 a{color:#92400e}
 </style>
+<style id="hist763">
+#history .h763{margin:8px 0 0;padding:9px 12px;border-left:4px solid #94a3b8;background:#f8fafc;border-radius:8px;font-size:14px;color:#1f2937}
+#history .h763-tete{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#history .h763-lib{font-weight:700}
+#history .h763-quand{color:#475569;white-space:nowrap}
+#history .h763-par,#history .h763-motif,#history .h763-det{margin-top:2px;color:#334155}
+#history .h763-rupture{border-left-color:#dc2626;background:#fef2f2}#history .h763-rupture .h763-lib{color:#b91c1c}
+#history .h763-remplacement{border-left-color:#2563eb;background:#eff6ff}#history .h763-remplacement .h763-lib{color:#1d4ed8}
+#history .h763-correction{border-left-color:#f59e0b;background:#fffbeb}#history .h763-correction .h763-lib{color:#b45309}
+#history .h763-annulation{border-left-color:#6b7280}
+#history .h763-suppression{border-left-color:#7f1d1d;background:#fff1f2}#history .h763-suppression .h763-lib{color:#7f1d1d}
+#history .h763-etape{border-left-color:#16a34a}
+#history .hist761{margin:0 0 4px!important;border-left-color:#f59e0b!important;border-radius:0 0 8px 8px!important}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -334,6 +348,33 @@ const DOSSIERS_INIT=<?!= dossiersJson ?>;
       '<button type="button" class="secondary" data-reprise761="'+i+'" style="margin-top:6px">Reprendre les valeurs d’avant cette correction</button></div>';
   }
   window.EUC761_detail=EUC761_detail;
+  /* DEV763 : historique lisible — libellé en français, date et heure de Paris (enregistrées en UTC), auteur, motif, détails. */
+  const EUC763_TYPES={
+    INTERRUPTION:['Rupture (PFMP interrompue)','rupture'],REMPLACEMENT_CREE:['Convention de remplacement créée','remplacement'],
+    CORRECTION_ADMINISTRATIVE:['Correction de la convention','correction'],ANNULATION_AVANT_DEMARRAGE:['Annulée avant démarrage','annulation'],
+    SUPPRESSION_CONVENTION:['Convention supprimée','suppression'],VALIDATION_ETAPE:['Étape validée','etape'],CENTRE_SUIVI:['Centre de suivi','etape']};
+  function EUC763_quand(d){
+    const t=new Date(String(d||''));if(!d||isNaN(t.getTime()))return String(d||'');
+    try{const f=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).formatToParts(t),g=function(k){return (f.filter(function(x){return x.type===k})[0]||{}).value||''};
+      return g('day')+'/'+g('month')+'/'+g('year')+' à '+g('hour')+' h '+g('minute');}catch(e){return t.toISOString().slice(0,16).replace('T',' ')}
+  }
+  function EUC763_auteur(a){a=String(a||'');const m=/^([^@]+)@/.exec(a);if(!m)return a;return m[1].split(/[._-]+/).filter(Boolean).map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(' ')}
+  function EUC763_jour(v){v=String(v==null?'':v);if(/^\d{9,10}(\.\d+)?$/.test(v))v=new Date(Number(v)*1000).toISOString().slice(0,10);return /^\d{4}-\d{2}-\d{2}/.test(v)?dfr(v.slice(0,10)):v}
+  function EUC763_entree(x){
+    x=x||{};const code=String(x.action||'').toUpperCase(),ty=EUC763_TYPES[code]||[x.libelle||x.action||x.statut||'Action','etape'];
+    const lib=code==='VALIDATION_ETAPE'&&x.libelle?'Étape validée : '+x.libelle:ty[0],det=[];
+    if(code==='INTERRUPTION'&&x.dateFinReelle)det.push('Dernier jour effectué : '+EUC763_jour(x.dateFinReelle));
+    if(code==='REMPLACEMENT_CREE'&&(x.dateDebut||x.dateFin))det.push('Nouvelle PFMP du '+EUC763_jour(x.dateDebut)+' au '+EUC763_jour(x.dateFin));
+    if(code==='SUPPRESSION_CONVENTION'&&x.numero)det.push('Numéro : '+x.numero);
+    return '<div class="h763 h763-'+ty[1]+'"><div class="h763-tete"><span class="h763-lib">'+esc(lib)+'</span><span class="h763-quand">'+esc(EUC763_quand(x.date))+'</span></div>'+
+      (x.auteur?'<div class="h763-par">par '+esc(EUC763_auteur(x.auteur))+'</div>':'')+
+      (x.motif?'<div class="h763-motif">Motif : '+esc(x.motif)+'</div>':'')+
+      (x.commentaire?'<div class="h763-motif">Commentaire : '+esc(x.commentaire)+'</div>':'')+
+      det.map(function(d){return '<div class="h763-det">'+esc(d)+'</div>'}).join('')+
+      /* Code d'origine gardé pour le marquage du titre (« CONVENTION CORRIGÉE / SUPPRIMÉE »), non affiché. */
+      '<span hidden>'+esc(code)+'</span>';
+  }
+  window.EUC763_entree=EUC763_entree;window.EUC763_quand=EUC763_quand;
   document.addEventListener('click',function(ev){
     const b=ev.target.closest&&ev.target.closest('[data-reprise761]');if(!b)return;
     ev.preventDefault();
@@ -913,13 +954,7 @@ const DOSSIERS_INIT=<?!= dossiersJson ?>;
     history.innerHTML=h.length
       ? h.map(function(x,i){return {x:x,i:i};}).reverse().map(function(o){
           const x=o.x;
-          return '<div class="history-item">'+esc(
-            (x.date||'')+' — '+
-            (x.libelle||x.action||x.statut||'Action')+
-            (x.auteur?' — '+x.auteur:'')+
-            (x.motif?' — '+x.motif:'')+
-            (x.commentaire?' — '+x.commentaire:'')
-          )+'</div>'+EUC761_detail(x,o.i);
+          return EUC763_entree(x)+'</div>'+EUC761_detail(x,o.i);
         }).join('')
       : 'Aucun historique administratif complémentaire.';
   }

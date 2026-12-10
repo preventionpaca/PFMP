@@ -65,4 +65,34 @@ test('ordres de mission : la ligne « Sans convention » avec rupture n’apport
   assert.match(p, /if\(f\.remplacement\)statut\+='\\nNouvelle convention à compléter'/);
 });
 
+/* Historique du dossier (Administration des conventions) : libellés, heure de Paris, auteur, détails. */
+const html = read('apps-script/Admin_Conventions_PFMP.html');
+const bloc = html.slice(html.indexOf('/* DEV761'), html.indexOf('  function dfr(iso){', html.indexOf('/* DEV761')));
+function pageHist() {
+  const document = { querySelector: () => null, getElementById: () => null, addEventListener() {}, createElement: () => { let t = ''; return { set textContent(v) { t = String(v); }, get innerHTML() { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); } }; } };
+  const ctx = { document, window: {}, String, Number, Object, Date,
+    esc: v => { const d = document.createElement('div'); d.textContent = v == null ? '' : v; return d.innerHTML; },
+    dfr: iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '', setStatus() {} };
+  vm.createContext(ctx); vm.runInContext(bloc, ctx); return ctx;
+}
+test('historique : heure de Paris (UTC + 1 h en hiver, + 2 h en été), libellés en français, auteur lisible', () => {
+  const p = pageHist();
+  assert.equal(p.EUC763_quand('2026-12-10T15:27:34.106Z'), '10/12/2026 à 16 h 27');
+  assert.equal(p.EUC763_quand('2026-06-10T15:27:00Z'), '10/06/2026 à 17 h 27');
+  const r = p.EUC763_entree({ date: '2026-12-10T15:03:32.459Z', auteur: 'prenom.nom@exemple.org', action: 'INTERRUPTION', dateFinReelle: '2026-12-05', motif: 'changement <d>' });
+  assert.ok(r.indexOf('Rupture (PFMP interrompue)') > 0 && r.indexOf('h763-rupture') > 0, r);
+  assert.ok(r.indexOf('10/12/2026 à 16 h 03') > 0 && r.indexOf('par Prenom Nom') > 0 && r.indexOf('Dernier jour effectué : 05/12/2026') > 0, r);
+  assert.ok(r.indexOf('Motif : changement &lt;d&gt;') > 0 && r.indexOf('<d>') < 0, 'échappé');
+  assert.ok(r.indexOf('2026-12-10T') < 0, 'plus d’horodatage brut');
+  const rc = p.EUC763_entree({ date: '2026-12-10T15:12:33Z', action: 'REMPLACEMENT_CREE', dateDebut: '2026-12-14', dateFin: '2026-12-18' });
+  assert.ok(rc.indexOf('Convention de remplacement créée') > 0 && rc.indexOf('Nouvelle PFMP du 14/12/2026 au 18/12/2026') > 0, rc);
+  const cc = p.EUC763_entree({ date: '2026-12-08T14:17:37Z', action: 'CORRECTION_ADMINISTRATIVE', motif: 'x' });
+  assert.ok(cc.indexOf('Correction de la convention') > 0 && cc.indexOf('<span hidden>CORRECTION_ADMINISTRATIVE</span>') > 0, 'code gardé pour le titre « CONVENTION CORRIGÉE »');
+  assert.ok(p.EUC763_entree({ action: 'VALIDATION_ETAPE', libelle: 'Signée' }).indexOf('Étape validée : Signée') > 0);
+});
+test('historique : les entrées n’utilisent plus la classe réécrite par l’ancien marquage ; styles par type', () => {
+  assert.match(html, /return EUC763_entree\(x\)\+'<\/div>'\+EUC761_detail\(x,o\.i\)/);
+  assert.match(html, /<style id="hist763">[\s\S]*\.h763-rupture[\s\S]*\.h763-correction[\s\S]*<\/style>\s*<\/head>/);
+});
+
 console.log('\n' + n + ' tests DEV763 réussis.');
