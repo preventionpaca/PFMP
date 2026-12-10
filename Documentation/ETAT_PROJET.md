@@ -1,5 +1,12 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 10 décembre 2026 — DEV759 : ordres de mission envoyés en lot, suivi des fiches rendues
+
+- Page « Ordres de mission » : dès que deux ordres ou plus sont affichés, une barre « Envoyer à tous les professeurs affichés » propose « Prévisionnel à tous » et « Définitif à tous ». Après une confirmation qui liste les professeurs, chaque professeur reçoit son propre courriel (même serveur, même modèle, même copie que l'envoi individuel), l'un après l'autre. Le bouton affiche un spinner et le compteur (« Envoi 2/5… ») ; tous les envois sont bloqués pendant le lot ; chaque professeur reçoit une marque ✓ / ✗ avec le motif ; un échec n'arrête pas les suivants ; bilan final.
+- Suivi des retours (`EUC_DEV759_SuiviOrdresMission.js`, table Grist `EUC_ORDRES_MISSION_SUIVI`, créée au premier enregistrement seulement) : une ligne par ordre de mission (année, professeur, classe, période), créée à l'envoi par courriel ou à l'édition du PDF définitif. Volet « Suivi des ordres de mission rendus » : cases « Rapporté le », « Transmis au service de gestion le », « Mis en paiement le » (date du jour proposée, modifiable, décochage confirmé), commentaire, filtres (à rapporter, à transmettre, en attente de paiement, terminés), recherche, impression. L'enregistrement du suivi n'empêche jamais un envoi ou une édition.
+- Les ordres de mission ne concernent que les professeurs visiteurs (le suivi téléphonique n'en produit pas).
+- Tests : `tests/run-dev759-tests.js` (11, Grist et courriel simulés).
+
 ## Mise à jour du 10 décembre 2026 — DEV758 : ordres de mission sans entreprise, copie à l'expéditeur du tableau de suivi
 
 - Constat : dans un ordre de mission (1re mécanique, PFMP n°1), un élève apparaissait sans entreprise ni adresse alors que le tableau de suivi affichait bien son stage. L'ancien détail de classe le retenait (convention reconnue, professeur visiteur affecté) avec une fiche vide ; DEV747 ne complète que les élèves absents de ce détail.

@@ -643,7 +643,7 @@ function EUC_DEV440_sendMissionTransportEmail(q){
     var duplicateKey='DEV440_MAIL_'+Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,[prepared.to,prepared.cc,prepared.subject,prepared.replyTo,prepared.kind].join('|'))).slice(0,24),cache=CacheService.getScriptCache();
     if(cache.get(duplicateKey))throw new Error('Ce message vient déjà d’être envoyé. Patientez une minute avant un nouvel envoi.');
     EUC_DEV492_storeMissionEmailStatus_(requestId,'GENERATING');
-    mission=EUC_DEV436_pdfMission(q);var attachment=Utilities.newBlob(Utilities.base64Decode(mission.base64),mission.mime,mission.name);
+    q.__depuisEnvoi759=true;mission=EUC_DEV436_pdfMission(q);var attachment=Utilities.newBlob(Utilities.base64Decode(mission.base64),mission.mime,mission.name);
     var options={to:prepared.to,subject:prepared.subject,body:prepared.body,htmlBody:prepared.htmlBody,name:'PFMP — Lycée Les Eucalyptus',attachments:[attachment]};
     if(prepared.cc)options.cc=prepared.cc;
     if(prepared.replyTo)options.replyTo=prepared.replyTo;
@@ -655,6 +655,8 @@ function EUC_DEV440_sendMissionTransportEmail(q){
   }catch(error){
     EUC_DEV492_storeMissionEmailStatus_(requestId,'ERROR',{message:String(error&&error.message||error||'Échec inconnu').slice(0,500)});throw error;
   }finally{if(locked)lock.releaseLock()}
+  /* DEV759 : ligne de suivi de l'ordre de mission (jamais bloquant). */
+  try{if(typeof EUC_DEV759_noter_==='function')EUC_DEV759_noter_(q,EUC_DEV440_groupForPdf_(q),'ENVOI',prepared.kind);}catch(e759){}
   var senderInfo=EUC_DEV476_missionEmailSender_(EUC_DEV368_admin());
   return{ok:true,requestId:requestId,to:prepared.to,cc:prepared.cc,subject:prepared.subject,attachment:mission.name,generationMs:mission.generationMs,sentAt:EUC_DEV492_missionEmailStatus_(requestId).sentAt||new Date().toISOString(),from:senderInfo.from,replyTo:prepared.replyTo};
 }
@@ -764,6 +766,8 @@ function EUC_DEV436_pdfMission(q){
     doc=DocumentApp.openById(id);body=doc.getBody();EUC_DEV438_appendVisitRecap_(body,g);doc.saveAndClose();
     EUC_DEV440_styleLandscapeSection_(id,landscapeSectionIndex);
     var pdf=copy.getAs(MimeType.PDF).setName('Ordre_de_mission_'+(kind==='PREVISIONNEL'?'previsionnel_':'definitif_')+safe+'.pdf');
+    /* DEV759 : PDF définitif édité (hors envoi par courriel) → ligne de suivi. */
+    if(kind==='DEFINITIF'&&!q.__depuisEnvoi759&&typeof EUC_DEV759_noter_==='function')EUC_DEV759_noter_(q,g,'EDITION',kind);
     return{ok:true,name:pdf.getName(),mime:'application/pdf',base64:Utilities.base64Encode(pdf.getBytes()),modele:model.label,kind:kind,generationMs:new Date().getTime()-started};
   }finally{copy.setTrashed(true)}
 }
