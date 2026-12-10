@@ -101,6 +101,8 @@ function EUC_DEV688_parcourir_(annee, fn) {
     if (a.Revoked === true || a.Supprimee_admin === true || t(a.Statut_administratif).toUpperCase() === 'SUPPRIMEE_ADMIN') return;
     var id = EUC_ADMIN_WORKFLOW_identiteEleveV521_(a, byEleve), cid = Number(EUC_PFMP_ref_(a.Classe_convention)) || 0, nv = niveaux[cid] || {};
     vus[(Number(id.id) || 0) + '|' + t(a.Entreprise_siret).replace(/\D/g, '')] = true;
+    /* DEV762 : dépôt en ligne devenu dossier (même numéro) : listé une seule fois, comme dossier. */
+    var numDossier = t(EUC_ADMIN_WORKFLOW_numeroV144_(a)); if (numDossier) vus['N|' + numDossier] = true;
     var debutC = EUC_DEV688_date_(a.Date_debut), finC = EUC_DEV688_date_(a.Date_fin_reelle || a.Date_fin);
     var pC = EUC_DEV688_periodeOfficielle_(periodes[cid], EUC_PFMP_ref_(a.Periode), debutC, finC, a.Periode_libelle);
     fn(a, id, byEleve[Number(id.id)] || {}, EUC_DEV688_dates_({ id: Number(a.id), source: 'CONVENTION', statut: '', numero: EUC_ADMIN_WORKFLOW_numeroV144_(a), eleve: id.jeune || [id.prenom, id.nom].filter(Boolean).join(' '), eleveId: Number(id.id) || 0, classeId: cid,
@@ -115,7 +117,7 @@ function EUC_DEV688_parcourir_(annee, fn) {
     var depot = t(j.Submission_ID), numero = /^SECOURS-/.test(depot) ? depot.replace(/^SECOURS-/, '') : depot;
     var an = t(j.Annee_scolaire); if (!/^20\d{2}-20\d{2}$/.test(an)) { var m = numero.match(/PFMP-(20\d{2})-/); an = m ? m[1] + '-' + (Number(m[1]) + 1) : ''; }
     if (annee && an && an !== annee) return;
-    var siret = t(j.SIRET_normalise || j.SIRET_brut).replace(/\D/g, ''); if (vus[eid + '|' + siret]) return;
+    var siret = t(j.SIRET_normalise || j.SIRET_brut).replace(/\D/g, ''); if (vus[eid + '|' + siret]) return; if (vus['N|' + numero]) return;
     var importee = j.Importer === true || /^(1|OUI|YES|TRUE|VRAI)$/i.test(t(j.Importer)), statutSiret = t(j.SIRET_statut).toUpperCase();
     var valide = decision === 'VALIDEE' || statutSiret === 'VERIFIE' || importee || statutSiret === 'NIS_MONACO';
     var c = typeof EUC_SUIVI2_contactsTampon_ === 'function' ? EUC_SUIVI2_contactsTampon_(j) : { responsable: { prenom: j.Responsable_prenom, nom: j.Responsable_nom, tel: j.Responsable_telephone, mail: j.Responsable_courriel }, tuteur: { prenom: j.Tuteur_prenom, nom: j.Tuteur_nom, tel: j.Tuteur_telephone, mail: j.Tuteur_courriel } };

@@ -1,5 +1,14 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 10 décembre 2026 — DEV762 : rupture d'un dépôt en ligne déjà validé
+
+- Constat (dossier réel, sans donnée ici) : « Déclarer une rupture » dans « Corriger un dépôt en ligne » répondait « Ce dépôt est déjà traité (VALIDEE) » dès que le dépôt avait son dossier de convention ; après « Enregistrer l'interruption », le formulaire « Corriger la convention » s'affichait vide (vue renvoyée sans les champs) ; le dépôt validé apparaissait en double dans la recherche (« dépôt en ligne » à côté du dossier).
+- `EUC_DEV755_dossierPourRupture` : un dépôt VALIDEE retrouve son dossier (même numéro) et l'ouvre, sans rien créer ; les autres dépôts gardent le chemin DEV755. Bouton renommé « Ouvrir le dossier pour enregistrer la rupture » pour un dépôt validé (pas de double confirmation), texte explicatif : le bouton n'enregistre jamais la rupture.
+- Interruption, annulation et validation d'étape renvoient la vue complète (V146) ; la page ne vide plus le formulaire si une vue ne porte pas les champs (un enregistrement aurait effacé l'entreprise).
+- Recherche et contrôle des noms (`EUC_DEV688_parcourir_`) : un dépôt dont le dossier existe (même numéro) n'est listé qu'une fois.
+- Libellés : « Annuler avant démarrage » = stage jamais commencé, sans date ; « Interrompre une PFMP commencée » = la rupture, avec le dernier jour effectué.
+- Tests : `tests/run-dev762-tests.js` (7).
+
 ## Mise à jour du 10 décembre 2026 — DEV761 : reprendre les valeurs d'avant une correction de convention
 
 - Constat : un changement d'entreprise saisi par « Corriger la convention » écrasait l'entreprise initiale ; l'historique enregistrait les valeurs avant/après (`Historique_admin_JSON`) mais l'écran n'en montrait que le motif. Le bureau ne pouvait donc pas remettre l'entreprise initiale pour ensuite enregistrer la rupture. Aucune limite du nombre de corrections n'existe côté serveur.

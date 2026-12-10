@@ -185,6 +185,11 @@ function EUC_ADMIN_WORKFLOW_dateLisibleV144_(v){
   );
 }
 
+/* DEV762 : vue complète (V146, avec le formulaire de correction) ; en cas d'échec de lecture, vue V144 comme avant. */
+function EUC_ADMIN_WORKFLOW_vueCompleteV762_(id){
+  try{if(typeof EUC_ADMIN_WORKFLOW_vueV146==='function')return EUC_ADMIN_WORKFLOW_vueV146(id);}catch(e){console.log('DEV762 vue complète : '+(e&&e.message||e));}
+  return EUC_ADMIN_WORKFLOW_vueV144(id);
+}
 function EUC_ADMIN_WORKFLOW_historiqueV144_(a){
   var h=[];
   try{
@@ -289,7 +294,7 @@ function EUC_ADMIN_WORKFLOW_validerEtapeV144(accesId,code,options){
     {records:[{id:Number(a.id),fields:fields}]}
   );
 
-  return EUC_ADMIN_WORKFLOW_vueV144(a.id);
+  return EUC_ADMIN_WORKFLOW_vueCompleteV762_(a.id);
 }
 
 function EUC_ADMIN_WORKFLOW_annulerV144(accesId,motif){
@@ -323,7 +328,8 @@ function EUC_ADMIN_WORKFLOW_annulerV144(accesId,motif){
     }}]}
   );
 
-  var vue=EUC_ADMIN_WORKFLOW_vueV144(a.id);
+  /* DEV762 : vue complète (V146 : formulaire « Corriger la convention » rempli), sinon il s'affichait vide après l'action. */
+  var vue=EUC_ADMIN_WORKFLOW_vueCompleteV762_(a.id);
   vue.snapshot=EUC_CONVENTION_finRafraichissementV511_(refresh);
   return vue;
 }
@@ -367,7 +373,8 @@ function EUC_ADMIN_WORKFLOW_interrompreV144(accesId,dateFinReelle,motif){
     }}]}
   );
 
-  var vue=EUC_ADMIN_WORKFLOW_vueV144(a.id);
+  /* DEV762 : vue complète (V146 : formulaire « Corriger la convention » rempli), sinon il s'affichait vide après l'action. */
+  var vue=EUC_ADMIN_WORKFLOW_vueCompleteV762_(a.id);
   vue.snapshot=EUC_CONVENTION_finRafraichissementV511_(refresh);
   return vue;
 }

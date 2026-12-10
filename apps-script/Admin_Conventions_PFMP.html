@@ -149,7 +149,7 @@
       <!-- DEV755 : rupture d'un stage déclaré en ligne : dossier créé (ou retrouvé) puis ouvert sur l'interruption. -->
       <div id="depRuptureBloc" style="margin-top:16px;border-top:1px solid #e5e7eb;padding-top:12px">
         <h3 class="dep-role" style="margin-top:0">Rupture de stage / changement d’entreprise</h3>
-        <div class="sub">Un dépôt en ligne n’a pas encore de dossier de convention : « Déclarer une rupture » le crée à partir de ce dépôt (même numéro, l’élève n’est pas prévenu), puis l’ouvre sur « Interrompre une PFMP commencée » pour saisir la date de fin réelle et le motif. La nouvelle convention se crée ensuite au même endroit.</div>
+        <div class="sub" id="depRuptureTexte">Un dépôt en ligne n’a pas encore de dossier de convention : « Déclarer une rupture » le crée à partir de ce dépôt (même numéro, l’élève n’est pas prévenu), puis l’ouvre sur « Interrompre une PFMP commencée » pour saisir la date de fin réelle et le motif. La nouvelle convention se crée ensuite au même endroit.</div>
         <button id="depRupture" class="danger" type="button" style="margin-top:10px">Déclarer une rupture</button>
         <div id="depRuptureStatut" class="sub" role="status" aria-live="polite" style="margin-top:8px"></div>
       </div>
@@ -239,11 +239,13 @@
       <div class="exceptions">
         <div class="exception">
           <h3>Annuler avant démarrage</h3>
+          <p class="sub" style="margin:0 0 8px">Le stage n’a jamais commencé (l’élève n’est pas allé dans l’entreprise). Aucune date à saisir.</p>
           <textarea id="cancelReason" rows="4" placeholder="Motif obligatoire"></textarea>
           <button id="cancelBtn" class="danger" style="margin-top:10px">Enregistrer l'annulation</button>
         </div>
         <div class="exception">
           <h3>Interrompre une PFMP commencée</h3>
+          <p class="sub" style="margin:0 0 8px">C’est la rupture : l’élève a commencé dans cette entreprise. Saisir le dernier jour effectué et le motif.</p>
           <input id="stopDate" type="date">
           <textarea id="stopReason" rows="3" placeholder="Motif obligatoire" style="margin-top:8px"></textarea>
           <button id="stopBtn" class="danger" style="margin-top:10px">Enregistrer l'interruption</button>
@@ -863,10 +865,13 @@ const DOSSIERS_INIT=<?!= dossiersJson ?>;
       replacementResult.classList.add('hidden');
       replacementResult.textContent='';
     }
-    const corr=v.correction||{};
-    Array.from(document.querySelectorAll('[data-corr]')).forEach(function(el){
-      el.value=corr[el.dataset.corr]||'';
-    });
+    /* DEV762 : une vue sans « correction » ne vide plus le formulaire (sinon un enregistrement effacerait l'entreprise). */
+    if(v.correction){
+      const corr=v.correction;
+      Array.from(document.querySelectorAll('[data-corr]')).forEach(function(el){
+        el.value=corr[el.dataset.corr]||'';
+      });
+    }
 
     steps.innerHTML=(v.etapes||[]).map(function(e){
       return '<div class="step '+(e.validee?'done':'')+'">'+
@@ -1016,7 +1021,7 @@ const DOSSIERS_INIT=<?!= dossiersJson ?>;
   const DEP_LIB={prenom:'prénom',nom:'nom',fonction:'fonction',telephone:'téléphone',courriel:'courriel'};
   function depLibelle(k){const r=k.split('_')[0];if(k==='Entreprise_identifiant')return 'SIRET / NIS de l’entreprise';if(k==='Entreprise_officielle')return 'Entreprise officielle (nom et adresse)';return (r==='Tuteur'?'Tuteur':'Responsable')+' — '+(DEP_LIB[k.slice(r.length+1)]||k)}
   function depStatus(t,k){depStatut.className=k||'';depStatut.textContent=t||''}
-  function depRemplir(v){DEP=v;if(typeof photo760==="function")photo760(v);document.getElementById('depNumero').textContent=v.numero?'· '+v.numero:'';document.getElementById('depEleve').textContent=v.eleve||'—';document.getElementById('depClasse').textContent=v.classe||'—';document.getElementById('depEntreprise').textContent=v.entreprise||'—';document.getElementById('depPeriode').textContent=v.periode||'—';
+  function depRemplir(v){DEP=v;depRuptureEtat(v);if(typeof photo760==="function")photo760(v);document.getElementById('depNumero').textContent=v.numero?'· '+v.numero:'';document.getElementById('depEleve').textContent=v.eleve||'—';document.getElementById('depClasse').textContent=v.classe||'—';document.getElementById('depEntreprise').textContent=v.entreprise||'—';document.getElementById('depPeriode').textContent=v.periode||'—';
     depCarte.querySelectorAll('[data-dep]').forEach(function(i){const k=i.dataset.dep,r=k.split('_')[0];i.value=(v[r]||{})[k.slice(r.length+1)]||''});
     depHist.innerHTML=(v.historique||[]).length?v.historique.map(function(h){return '<li><b>'+esc(dfr(String(h.date||'').slice(0,10)))+'</b> — '+esc(h.auteur||'')+' — '+esc(h.motif||'')+'<br><small>'+Object.keys(h.apres||{}).map(function(k){return esc(depLibelle(k))+' : « '+esc((h.avant||{})[k]||'')+' » → « '+esc(h.apres[k])+' »'}).join(' ; ')+'</small></li>'}).join(''):'<li>Aucune correction.</li>';
     depEtat.textContent=/^(REJETEE|REFUSEE)$/.test(v.decision||'')?'⚠ Dépôt classé sans suite : il n’est ni compté dans le suivi ni proposé dans « Soumissions à traiter ». Pour le reprendre : « Soumissions à traiter » → filtre « Classées sans suite » → « Rouvrir ».':v.dansSuivi?'':'⚠ Entreprise pas encore vérifiée : ce dépôt n’est pas compté dans le suivi tant que le SIRET (ou le NIS) n’est pas corrigé dans « Soumissions à traiter ».';depCorps.classList.remove('hidden');/* DEV755 */document.getElementById('depRuptureBloc').classList.toggle('hidden',/^(REJETEE|REFUSEE)$/.test(v.decision||''));depRuptureMsg('')}
@@ -1041,16 +1046,21 @@ const DOSSIERS_INIT=<?!= dossiersJson ?>;
     envoyer(null)};
   /* DEV755 : « Déclarer une rupture » : confirmation dans la page (deux clics), indicateur, délai ; puis ouverture du dossier sur l'interruption. */
   const depRupture=document.getElementById('depRupture'),depRuptureStatut=document.getElementById('depRuptureStatut'),DEP_RUPTURE_LIB='Déclarer une rupture';
+  /* DEV762 : dépôt déjà validé : il a son dossier de convention ; le bouton l'ouvre directement (rien à créer, pas de double confirmation). */
+  const DEP_RUPTURE_TXT=document.getElementById('depRuptureTexte');
+  function depRuptureLib(){return DEP&&DEP.decision==='VALIDEE'?'Ouvrir le dossier pour enregistrer la rupture':DEP_RUPTURE_LIB}
+  function depRuptureEtat(v){depRupture.dataset.confirme='';depRupture.textContent=depRuptureLib();depRuptureMsg('');
+    if(DEP_RUPTURE_TXT)DEP_RUPTURE_TXT.textContent=v&&v.decision==='VALIDEE'?'Ce dépôt est validé : son dossier de convention existe déjà. La rupture s’enregistre dans ce dossier (« Interrompre une PFMP commencée » : date de fin réelle et motif), puis la nouvelle convention se crée au même endroit (« Créer la nouvelle convention après rupture »). Ce bouton ouvre le dossier ; il n’enregistre rien.':'Un dépôt en ligne n’a pas encore de dossier de convention : « Déclarer une rupture » le crée à partir de ce dépôt (même numéro, l’élève n’est pas prévenu), puis l’ouvre sur « Interrompre une PFMP commencée » pour saisir la date de fin réelle et le motif. Ce bouton n’enregistre pas la rupture. La nouvelle convention se crée ensuite au même endroit.'}
   function depRuptureMsg(t,k){depRuptureStatut.innerHTML=t?'<span class="'+(k||'')+'">'+esc(t)+'</span>':''}
   function ouvrirPourInterruption(id){selected={id:id};search.value='Dossier '+id;selectedHint.textContent='Sélectionné : dossier '+id;openBtn.disabled=false;openBtn.onclick();
     const t0=Date.now(),iv=setInterval(function(){if(!detail.classList.contains('hidden')&&current&&Number(current.id)===Number(id)){clearInterval(iv);const s=document.getElementById('stopDate');if(s){s.scrollIntoView({behavior:'smooth',block:'center'});s.focus()}}else if(Date.now()-t0>60000)clearInterval(iv)},300)}
   depRupture.onclick=function(){if(!DEP||depRupture.disabled)return;
-    if(depRupture.dataset.confirme!=='1'){depRupture.dataset.confirme='1';depRupture.textContent='Confirmer : créer le dossier et déclarer la rupture';
+    if(DEP.decision!=='VALIDEE'&&depRupture.dataset.confirme!=='1'){depRupture.dataset.confirme='1';depRupture.textContent='Confirmer : créer le dossier et déclarer la rupture';
       depRuptureMsg('Le dossier de convention de '+(DEP.eleve||'cet élève')+' ('+(DEP.numero||'')+') va être créé à partir de ce dépôt, sans prévenir l’élève. Rien n’est interrompu tant que vous n’avez pas saisi la date et le motif. Cliquez de nouveau pour confirmer.','');
-      setTimeout(function(){if(depRupture.dataset.confirme==='1'&&!depRupture.disabled){depRupture.dataset.confirme='';depRupture.textContent=DEP_RUPTURE_LIB;depRuptureMsg('')}},20000);return}
+      setTimeout(function(){if(depRupture.dataset.confirme==='1'&&!depRupture.disabled){depRupture.dataset.confirme='';depRupture.textContent=depRuptureLib();depRuptureMsg('')}},20000);return}
     depRupture.dataset.confirme='';let fini=false;const id=DEP.id;
-    depRupture.disabled=true;depRupture.classList.add('busy');depRupture.innerHTML='<span class="spinner"></span>Création du dossier…';depRuptureMsg('Création du dossier en cours : jusqu’à 2 minutes.','');
-    function retour(){fini=true;clearTimeout(minuteur);depRupture.disabled=false;depRupture.classList.remove('busy');depRupture.textContent=DEP_RUPTURE_LIB}
+    depRupture.disabled=true;depRupture.classList.add('busy');const ouvre=DEP.decision==='VALIDEE';depRupture.innerHTML=ouvre?'<span class="spinner"></span>Recherche du dossier…':'<span class="spinner"></span>Création du dossier…';depRuptureMsg(ouvre?'Recherche du dossier de convention…':'Création du dossier en cours : jusqu’à 2 minutes.','');
+    function retour(){fini=true;clearTimeout(minuteur);depRupture.disabled=false;depRupture.classList.remove('busy');depRupture.textContent=depRuptureLib()}
     const minuteur=setTimeout(function(){if(fini)return;retour();depRuptureMsg('Délai dépassé : recherchez l’élève de nouveau pour vérifier si le dossier a été créé.','err')},300000);
     google.script.run.withSuccessHandler(function(r){if(fini)return;retour();depRuptureMsg((r&&r.cree?'Dossier créé':'Dossier déjà existant')+' : ouverture sur « Interrompre une PFMP commencée »…','ok');depCarte.classList.add('hidden');DEP=null;ouvrirPourInterruption(r.id)})
       .withFailureHandler(function(e){if(fini)return;retour();depRuptureMsg('Erreur : '+(e&&e.message||e),'err')})
