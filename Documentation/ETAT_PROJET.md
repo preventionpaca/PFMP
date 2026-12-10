@@ -1,5 +1,12 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 10 décembre 2026 — DEV761 : reprendre les valeurs d'avant une correction de convention
+
+- Constat : un changement d'entreprise saisi par « Corriger la convention » écrasait l'entreprise initiale ; l'historique enregistrait les valeurs avant/après (`Historique_admin_JSON`) mais l'écran n'en montrait que le motif. Le bureau ne pouvait donc pas remettre l'entreprise initiale pour ensuite enregistrer la rupture. Aucune limite du nombre de corrections n'existe côté serveur.
+- Administration des conventions, bloc « Historique » : chaque correction affiche ses champs « avant » → « après » et un bouton « Reprendre les valeurs d'avant cette correction » qui remplit « Corriger la convention » avec les anciennes valeurs et propose un motif. Rien n'est écrit avant « Enregistrer les corrections » (confirmation, motif, historique inchangés).
+- Parcours de changement d'entreprise : reprendre les valeurs d'avant → enregistrer → « Interrompre une PFMP commencée » (date de fin réelle, motif) → la période se libère (DEV743) → nouvelle déclaration de l'élève.
+- Tests : `tests/run-dev761-tests.js` (5, page simulée, aucun appel serveur).
+
 ## Mise à jour du 10 décembre 2026 — DEV760 : photo facultative de la convention, message sur l'assiduité
 
 - Décision utilisateur : photo de la convention demandée mais jamais obligatoire ; seule compte la page où figurent les noms du responsable et du tuteur.
