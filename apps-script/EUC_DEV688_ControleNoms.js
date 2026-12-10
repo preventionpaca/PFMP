@@ -96,8 +96,8 @@ function EUC_DEV688_parcourir_(annee, fn) {
   } catch (eCat) {}
   var vus = {};
   var acces = EUC_CONVENTION_lireAccesFraisV108_() || [];
-  /* DEV762 : numéros des dossiers existants (toutes années, visibles ou non) : un dépôt devenu dossier n'est listé qu'une fois. */
-  acces.forEach(function(a) { var nd = t(a.Numero_enregistrement); if (nd && a.Revoked !== true && a.Supprimee_admin !== true && t(a.Statut_administratif).toUpperCase() !== 'SUPPRIMEE_ADMIN') vus['N|' + nd] = true; });
+  /* DEV762 : numéros des dossiers existants (toutes années, visibles ou non, QR révoqué compris — une interruption révoque le QR) : un dépôt devenu dossier n'est listé qu'une fois. */
+  acces.forEach(function(a) { var nd = t(a.Numero_enregistrement); if (nd && a.Supprimee_admin !== true && t(a.Statut_administratif).toUpperCase() !== 'SUPPRIMEE_ADMIN') vus['N|' + nd] = true; });
   acces.forEach(function(a) {
     if (!EUC_ADMIN_WORKFLOW_estDossierVisibleV522_(a)) return;
     if (annee && EUC_PFMP_anneeDossierV148_(a) !== annee) return;

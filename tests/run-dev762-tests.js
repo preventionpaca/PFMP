@@ -71,14 +71,15 @@ test('recherche : un dépôt devenu dossier (même numéro) n’est listé qu’
       {id:9,Submission_ID:'SECOURS-PFMP-2026-S9001',Decision:'VALIDEE',Eleve_match_id:42,Annee_scolaire:'2026-2027',SIRET_normalise:'11111111111111'},
       {id:10,Submission_ID:'SECOURS-PFMP-2026-S9002',Decision:'A_VALIDER',Eleve_match_id:42,Annee_scolaire:'2026-2027',SIRET_normalise:'22222222222222'}],
     EUC_DEV368_catalog:()=>({classes:[]}),EUC_DEV371_levelOf_:()=>'',EUC_DEV371_levelLabel_:()=>'',
-    EUC_CONVENTION_lireAccesFraisV108_:()=>[{id:77,Eleve:42,Entreprise_siret:'33333333333333',Numero_enregistrement:'PFMP-2026-S9001'}],
+    EUC_CONVENTION_lireAccesFraisV108_:()=>[{id:77,Eleve:42,Entreprise_siret:'33333333333333',Numero_enregistrement:'PFMP-2026-S9001',Revoked:true,Statut_administratif:'INTERROMPUE'}],
     EUC_ADMIN_WORKFLOW_estDossierVisibleV522_:()=>true,EUC_PFMP_anneeDossierV148_:()=>'2026-2027',
     EUC_ADMIN_WORKFLOW_identiteEleveV521_:()=>({id:42,nom:'FICTIF',prenom:'Élève'}),EUC_PFMP_ref_:v=>v,
     EUC_ADMIN_WORKFLOW_numeroV144_:a=>a.Numero_enregistrement,EUC_DEV688_date_:v=>v||'',EUC_DEV688_periodeOfficielle_:()=>({}),
     EUC_DEV688_classe_:v=>v||'',EUC_DEV688_dates_:b=>b,EUC_SUIVI2_contactsTampon_:()=>({responsable:{},tuteur:{}})};
   vm.createContext(c);vm.runInContext(body.slice(0,fin+2),c);
   c.EUC_DEV688_parcourir_('2026-2027',(a,id,e,base)=>vus.push(base.source+':'+base.numero));
-  assert.deepStrictEqual(vus,['CONVENTION:PFMP-2026-S9001','SOUMISSION:PFMP-2026-S9002']);
+  /* Dossier interrompu (QR révoqué) : hors du parcours comme avant, et son dépôt n'est plus repris non plus. */
+  assert.deepStrictEqual(vus,['SOUMISSION:PFMP-2026-S9002']);
   /* Dossier rangé sous une autre année (ou écarté de la liste) : le dépôt de même numéro n'est toujours pas repris. */
   vus.length=0;c.EUC_PFMP_anneeDossierV148_=()=>'2025-2026';
   c.EUC_DEV688_parcourir_('2026-2027',(a,id,e,base)=>vus.push(base.source+':'+base.numero));
