@@ -63,7 +63,9 @@ function EUC_DEV652_ligne_(l, a) {
 
 function EUC_DEV652_groupe_(j) {
   var d = EUC_DEV374_missionDetail_(j.annee, j.famille, j.classeId, j.periodeId) || {}, tm = EUC_DEV368_mapTransport(), conv = EUC_DEV652_conventions_(j.annee, j.periodeId);
-  var dp = d.periode || {}, dc = d.classe || {}, lignes = [];
+  var dp = d.periode || {}, dc = d.classe || {}, lignes = [], vue652;
+  /* DEV758 : élève retenu sans entreprise par l'ancien détail → fiche du tableau de suivi. */
+  try { if (typeof EUC_DEV758_completerLignes_ === 'function' && EUC_DEV758_aCompleter_(d.lignes, j.prof)) { vue652 = EUC_DEV747_vue_(j.annee); if (vue652) d = Object.assign({}, d, { lignes: EUC_DEV758_completerLignes_(d.lignes, vue652, j.classeId, j.periodeId, EUC_DEV652_t_(dp.libelle || dp.nom)) }); } } catch (e758) { console.log('DEV758 mes visites : ' + (e758 && e758.message || e758)); }
   (d.lignes || []).forEach(function(x) {
     if (EUC_DEV652_t_(x.professeurVisiteur) !== j.prof || !EUC_DEV374_missionEligible_(x)) return;
     var mk = j.annee + '|' + j.classeId + '|' + j.periodeId + '|' + (Number(x.eleveId) || 0);
@@ -73,7 +75,7 @@ function EUC_DEV652_groupe_(j) {
   try {
     if (typeof EUC_DEV747_manquants_ === 'function') {
       var presents = {}; (d.lignes || []).forEach(function(x) { if (EUC_DEV652_t_(x.professeurVisiteur) && EUC_DEV374_missionEligible_(x)) presents[Number(x.eleveId) || 0] = true; });
-      var vue = EUC_DEV747_vue_(j.annee);
+      var vue = vue652 || EUC_DEV747_vue_(j.annee);
       if (vue) EUC_DEV747_manquants_(vue, j.classeId, j.periodeId, EUC_DEV652_t_(dp.libelle || dp.nom), presents).forEach(function(m) {
         if (m.professeur !== j.prof) return;
         var mk = j.annee + '|' + j.classeId + '|' + j.periodeId + '|' + m.ligne.eleveId;

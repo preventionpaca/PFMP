@@ -212,9 +212,12 @@ function EUC_V157_preparerEnvoi(payload){
   EUC_V157_assurerParametres_();
   var map=EUC_V157_paramMap_();
 
+  var to=EUC_V157_profMails_(detail),cc=EUC_V158_ccMails_(detail);
+  /* DEV758 : l'administrateur qui envoie reçoit une copie. */
+  if(typeof EUC_DEV758_copieExpediteur_==='function')cc=EUC_DEV758_copieExpediteur_(to,cc,ctx.email);
   return {
-    to:EUC_V157_profMails_(detail),
-    cc:EUC_V158_ccMails_(detail),
+    to:to,
+    cc:cc,
     objet:EUC_V157_rempl_(map.SUIVI_PFMP_EMAIL_OBJET&&map.SUIVI_PFMP_EMAIL_OBJET.Valeur,detail),
     message:EUC_V157_rempl_(map.SUIVI_PFMP_EMAIL_MESSAGE&&map.SUIVI_PFMP_EMAIL_MESSAGE.Valeur,detail),
     classe:detail.classe&&detail.classe.nom||'',

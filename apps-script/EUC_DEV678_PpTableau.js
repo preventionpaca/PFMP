@@ -25,7 +25,8 @@ function EUC_DEV678_preparation_(a) {
   var map = EUC_V157_paramMap_(), d = a.detail;
   return {
     to: EUC_V157_profMails_(d),
-    cc: EUC_V158_ccMails_(d),
+    /* DEV758 : le professeur principal (ou la direction) qui envoie reçoit une copie. */
+    cc: typeof EUC_DEV758_copieExpediteur_ === 'function' ? EUC_DEV758_copieExpediteur_(EUC_V157_profMails_(d), EUC_V158_ccMails_(d), a.access && a.access.Professeur_email) : EUC_V158_ccMails_(d),
     objet: EUC_V157_rempl_(map.SUIVI_PFMP_EMAIL_OBJET && map.SUIVI_PFMP_EMAIL_OBJET.Valeur, d),
     message: EUC_V157_rempl_(map.SUIVI_PFMP_EMAIL_MESSAGE && map.SUIVI_PFMP_EMAIL_MESSAGE.Valeur, d),
     classe: d.classe && d.classe.nom || '',
@@ -37,7 +38,7 @@ function EUC_DEV678_preparation_(a) {
 /* Destinataires affichés pour confirmation, avant tout envoi. */
 function EUC_DEV678_preparerEnvoiPp(q) {
   var p = EUC_DEV678_preparation_(EUC_DEV678_acces_(q));
-  return { ok: true, to: p.to, cc: p.cc, objet: p.objet, classe: p.classe, periode: p.periode };
+  return { ok: true, to: p.to, cc: p.cc, objet: p.objet, message: EUC_DEV678_messagePj_(p.message), classe: p.classe, periode: p.periode };
 }
 
 function EUC_DEV678_envoyerTableauPp(q) {

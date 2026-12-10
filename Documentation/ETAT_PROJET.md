@@ -1,5 +1,12 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 10 décembre 2026 — DEV758 : ordres de mission sans entreprise, copie à l'expéditeur du tableau de suivi
+
+- Constat : dans un ordre de mission (1re mécanique, PFMP n°1), un élève apparaissait sans entreprise ni adresse alors que le tableau de suivi affichait bien son stage. L'ancien détail de classe le retenait (convention reconnue, professeur visiteur affecté) avec une fiche vide ; DEV747 ne complète que les élèves absents de ce détail.
+- Correction (`EUC_DEV758_MissionsCompletes.js`) : toute ligne éligible sans entreprise reprend entreprise, adresse, lieu de stage et contacts de la fiche du tableau de suivi (même classe, même période, statut avec convention). Une ligne qui a déjà une entreprise n'est jamais modifiée ; suivi illisible → ancien comportement. Appliqué au générateur d'ordres de mission et à « Mes visites ».
+- Envoi du tableau de suivi aux professeurs : l'expéditeur (administrateur connecté, ou professeur principal / direction avec code) est désormais en copie, une seule fois. Le message prédéfini (paramètre `SUIVI_PFMP_EMAIL_MESSAGE`, modifiable) existait déjà ; il est maintenant affiché dans la confirmation avant l'envoi.
+- Tests : `tests/run-dev758-tests.js` (6, données fictives).
+
 ## Mise à jour du 7 décembre 2026 — DEV757 : plannings — déplacer les blocs à la souris
 
 - « Planning général » (`?page=plannings-pfmp`) : case « ✥ Déplacer les blocs » dans la barre de la grille. En mode déplacement, on attrape un bloc coloré et on le fait glisser sur sa ligne, par semaines entières : aperçu hachuré des semaines d'arrivée, bandeau « +3 semaines : ENT du … au … », vacances couvertes signalées, refus si le bloc sortirait du planning de l'année. Les événements compris dans le bloc (appels, visites…) suivent ; Maj (⇧) enfoncée : le bloc et toute la suite de la ligne. Les semaines d'arrivée remplacent ce qui s'y trouvait, comme « Placer ». Le bloc devient « placé à la main » (jamais déplacé par « Générer depuis les règles »).

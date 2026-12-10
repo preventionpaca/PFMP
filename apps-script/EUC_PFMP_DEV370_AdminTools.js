@@ -254,6 +254,8 @@ function EUC_DEV374_missions(q){
     t.periode.libelle=EUC_DEV368_t(t.periode.libelle)||EUC_DEV368_t(dp.libelle||dp.nom)||('Periode '+t.periode.id);
     t.periode.debut=EUC_DEV368_t(t.periode.debut)||EUC_DEV368_t(dp.debutFr||dp.debut);
     t.periode.fin=EUC_DEV368_t(t.periode.fin)||EUC_DEV368_t(dp.finFr||dp.fin);
+    /* DEV758 : élève retenu sans entreprise par l'ancien détail → fiche du tableau de suivi. */
+    try{if(typeof EUC_DEV758_completerLignes_==='function'&&EUC_DEV758_aCompleter_(d.lignes)){if(vue747===undefined)vue747=EUC_DEV747_vue_(t.annee);if(vue747)d=Object.assign({},d,{lignes:EUC_DEV758_completerLignes_(d.lignes,vue747,t.classeId,t.periode.id,t.periode.libelle)});}}catch(e758){console.log('DEV758 : '+(e758&&e758.message||e758));}
     (d.lignes||[]).forEach(function(x){
       var prof=EUC_DEV368_t(x.professeurVisiteur);if(!prof||!EUC_DEV374_missionEligible_(x))return;
       var k=prof+'|'+t.classeId+'|'+t.periode.id;

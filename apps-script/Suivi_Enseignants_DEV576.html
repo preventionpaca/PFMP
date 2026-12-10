@@ -346,7 +346,7 @@ var D=<?!= donnees ?>,CFG=<?!= config ?>;
     document.getElementById('ppColonnes').onclick=function(){panneauColonnes(document.getElementById('ppColonnesChoix'),this);};
     document.getElementById('ppEnvoi').onclick=function(){var b=this,q=Object.assign({code:code.value.trim()},portee);
       appelPP(b,'Préparation…','EUC_DEV678_preparerEnvoiPp',q,function(r){
-        if(!confirm('Envoyer le tableau '+r.classe+' — '+r.periode+' ?\n\nÀ : '+((r.to||[]).join(', ')||'aucun destinataire')+'\nCopie : '+((r.cc||[]).join(', ')||'aucune')+'\n\nObjet : '+(r.objet||'')))return;
+        if(!confirm('Envoyer le tableau '+r.classe+' — '+r.periode+' ?\n\nÀ : '+((r.to||[]).join(', ')||'aucun destinataire')+'\nCopie : '+((r.cc||[]).join(', ')||'aucune')+'\n\nObjet : '+(r.objet||'')+(r.message?'\n\nMessage :\n'+String(r.message).replace(/\\n/g,'\n').replace(/ci-dessous/g,'en pièce jointe').replace(/Ci-dessous/g,'En pièce jointe'):'')))return;
         /* DEV720 : le tableau part en pièce jointe, identique à « Exporter PDF ». */
         occupe(b,true,'Préparation du PDF…');
         pdfEnvoi(c,p,function(pdf){
@@ -364,7 +364,7 @@ var D=<?!= donnees ?>,CFG=<?!= config ?>;
   /* DEV578 (administration) : envoi du tableau aux professeurs de la classe, après aperçu des destinataires. */
   function envoiTableau(b,c,p){var q={annee:String(D.annee||''),classeId:Number(c.id),periodeId:Number(p.id)},t0=b.textContent;b.disabled=true;b.innerHTML='<span class="spin"></span>Préparation…';
     google.script.run.withSuccessHandler(function(r){b.disabled=false;b.textContent=t0;
-      if(!confirm('Envoyer le tableau '+r.classe+' — '+r.periode+' ?\n\nÀ : '+((r.to||[]).join(', ')||'aucun destinataire')+'\nCopie : '+((r.cc||[]).join(', ')||'aucune')+'\n\nObjet : '+(r.objet||'')))return;
+      if(!confirm('Envoyer le tableau '+r.classe+' — '+r.periode+' ?\n\nÀ : '+((r.to||[]).join(', ')||'aucun destinataire')+'\nCopie : '+((r.cc||[]).join(', ')||'aucune')+'\n\nObjet : '+(r.objet||'')+(r.message?'\n\nMessage :\n'+String(r.message).replace(/\\n/g,'\n').replace(/ci-dessous/g,'en pièce jointe').replace(/Ci-dessous/g,'En pièce jointe'):'')))return;
       b.disabled=true;b.innerHTML='<span class="spin"></span>Préparation du PDF…';
       /* DEV720 : le tableau part en pièce jointe, identique à « Exporter PDF ». */
       pdfEnvoi(c,p,function(pdf){b.innerHTML='<span class="spin"></span>Envoi…';
