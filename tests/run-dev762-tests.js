@@ -79,5 +79,9 @@ test('recherche : un dépôt devenu dossier (même numéro) n’est listé qu’
   vm.createContext(c);vm.runInContext(body.slice(0,fin+2),c);
   c.EUC_DEV688_parcourir_('2026-2027',(a,id,e,base)=>vus.push(base.source+':'+base.numero));
   assert.deepStrictEqual(vus,['CONVENTION:PFMP-2026-S9001','SOUMISSION:PFMP-2026-S9002']);
+  /* Dossier rangé sous une autre année (ou écarté de la liste) : le dépôt de même numéro n'est toujours pas repris. */
+  vus.length=0;c.EUC_PFMP_anneeDossierV148_=()=>'2025-2026';
+  c.EUC_DEV688_parcourir_('2026-2027',(a,id,e,base)=>vus.push(base.source+':'+base.numero));
+  assert.deepStrictEqual(vus,['SOUMISSION:PFMP-2026-S9002']);
 });
 console.log(n+' tests DEV762 réussis');

@@ -95,14 +95,15 @@ function EUC_DEV688_parcourir_(annee, fn) {
       periodes[Number(c.classeId)] = (c.periodes || []).map(function(p) { return { id: Number(p.id) || 0, libelle: String(p.libelle || '').trim(), debut: EUC_DEV688_date_(p.debut), fin: EUC_DEV688_date_(p.fin) }; }); });
   } catch (eCat) {}
   var vus = {};
-  (EUC_CONVENTION_lireAccesFraisV108_() || []).forEach(function(a) {
+  var acces = EUC_CONVENTION_lireAccesFraisV108_() || [];
+  /* DEV762 : numéros des dossiers existants (toutes années, visibles ou non) : un dépôt devenu dossier n'est listé qu'une fois. */
+  acces.forEach(function(a) { var nd = t(a.Numero_enregistrement); if (nd && a.Revoked !== true && a.Supprimee_admin !== true && t(a.Statut_administratif).toUpperCase() !== 'SUPPRIMEE_ADMIN') vus['N|' + nd] = true; });
+  acces.forEach(function(a) {
     if (!EUC_ADMIN_WORKFLOW_estDossierVisibleV522_(a)) return;
     if (annee && EUC_PFMP_anneeDossierV148_(a) !== annee) return;
     if (a.Revoked === true || a.Supprimee_admin === true || t(a.Statut_administratif).toUpperCase() === 'SUPPRIMEE_ADMIN') return;
     var id = EUC_ADMIN_WORKFLOW_identiteEleveV521_(a, byEleve), cid = Number(EUC_PFMP_ref_(a.Classe_convention)) || 0, nv = niveaux[cid] || {};
     vus[(Number(id.id) || 0) + '|' + t(a.Entreprise_siret).replace(/\D/g, '')] = true;
-    /* DEV762 : dépôt en ligne devenu dossier (même numéro) : listé une seule fois, comme dossier. */
-    var numDossier = t(EUC_ADMIN_WORKFLOW_numeroV144_(a)); if (numDossier) vus['N|' + numDossier] = true;
     var debutC = EUC_DEV688_date_(a.Date_debut), finC = EUC_DEV688_date_(a.Date_fin_reelle || a.Date_fin);
     var pC = EUC_DEV688_periodeOfficielle_(periodes[cid], EUC_PFMP_ref_(a.Periode), debutC, finC, a.Periode_libelle);
     fn(a, id, byEleve[Number(id.id)] || {}, EUC_DEV688_dates_({ id: Number(a.id), source: 'CONVENTION', statut: '', numero: EUC_ADMIN_WORKFLOW_numeroV144_(a), eleve: id.jeune || [id.prenom, id.nom].filter(Boolean).join(' '), eleveId: Number(id.id) || 0, classeId: cid,
