@@ -11,7 +11,7 @@
  *  - EUC_SUIVI2_lireSources_() : lecture parallèle des tables (UrlFetchApp.fetchAll) ;
  *  - EUC_SUIVI2_modele_(annee) : cache par témoin, puis calcul si nécessaire.
  */
-var EUC_SUIVI2_VERSION_ = '1.0.0-dev.753'; /* DEV753 : convention interrompue rappelée sous la convention en cours (recalcul forcé) ; DEV740 : dépôt validé sous réserve (recalcul forcé) ; DEV733 : établissement de rattachement ; DEV732 : organisme de la relation OPCO (recalcul forcé) ; DEV651 : valeurs masquées ignorées ; DEV652 : lieu modifié par le professeur visiteur ; DEV660 : date d'édition des conventions (recalcul forcé) ; DEV694 : identifiants du dossier ou du dépôt (« Éditer la fiche ») */
+var EUC_SUIVI2_VERSION_ = '1.0.0-dev.763'; /* DEV763 : dépôt devenu dossier interrompu ou annulé jamais repris comme convention, rupture affichée avant la convention de remplacement (recalcul forcé) ; DEV753 : convention interrompue rappelée sous la convention en cours (recalcul forcé) ; DEV740 : dépôt validé sous réserve (recalcul forcé) ; DEV733 : établissement de rattachement ; DEV732 : organisme de la relation OPCO (recalcul forcé) ; DEV651 : valeurs masquées ignorées ; DEV652 : lieu modifié par le professeur visiteur ; DEV660 : date d'édition des conventions (recalcul forcé) ; DEV694 : identifiants du dossier ou du dépôt (« Éditer la fiche ») */
 /* DEV604 : classe de test (nom commençant par « TEST ») — visible en administration, dans le suivi
  * et dans le formulaire de secours ; écartée des effectifs, de la carte et des books. */
 function EUC_SUIVI2_classeTest_(nom) { return /^\s*TEST(?![A-Z0-9])/i.test(String(nom || '')); }
@@ -565,6 +565,16 @@ function EUC_SUIVI2_calculer_(src, annee, aujourdhui) {
     }
     (dossiers[eid + '|' + cible] = dossiers[eid + '|' + cible] || []).push(a);
   });
+  /* DEV763 : un dépôt en ligne devenu dossier de convention (même numéro) suit le statut de ce dossier :
+   * dossier interrompu (rupture) ou annulé = le dépôt ne vaut plus convention (ni tableau, ni ordre de mission). */
+  var clos763 = {};
+  (src.dossiers || []).map(EUC_SUIVI2_champs_).forEach(function(a) {
+    var code = EUC_SUIVI2_statut_(a), n = EUC_SUIVI2_norm_(a.Numero_enregistrement);
+    if (n && (code === 'INTERROMPUE' || code === 'ANNULEE')) clos763[EUC_SUIVI2_ref_(a.Eleve) + '|' + n] = true;
+  });
+  [jotform, jotformNonValide].forEach(function(tab) {
+    Object.keys(tab).forEach(function(eid) { tab[eid] = tab[eid].filter(function(l) { var n = EUC_SUIVI2_norm_(l.fiche && l.fiche.numero); return !(n && clos763[eid + '|' + n]); }); });
+  });
 
   /* R16–R20 : situation de chaque élève sur chaque période. */
   Object.keys(classes).forEach(function(k) {
@@ -617,6 +627,8 @@ function EUC_SUIVI2_calculer_(src, annee, aujourdhui) {
         /* DEV753 : convention(s) interrompue(s) de la même période rappelées sous la convention en cours (rupture, changement d'entreprise). */
         if (fiche && valant[0] && typeof EUC_DEV753_ruptures_ === 'function') { var rp = EUC_DEV753_ruptures_(liste, valant[0], entreprises); if (rp.length) fiche.ruptures = rp; }
         if (fiche && (fiche.entreprise || valant[0])) r.fiches[e.id] = fiche;
+        /* DEV763 : rupture enregistrée, convention de remplacement pas encore complétée : la rupture reste visible. */
+        if (!valant[0] && actif && typeof EUC_DEV753_ruptures_ === 'function' && !(fiche && fiche.entreprise)) { var rp763 = EUC_DEV753_ruptures_(liste, actif, entreprises); if (rp763.length) r.fiches[e.id] = { entreprise: '', ruptures: rp763, remplacement: true }; }
         r.statuts[e.id] = avec ? 'AVEC' : (statut === 'ANNULEE' || statut === 'INTERROMPUE' ? statut : 'SANS');
         r.sources = r.sources || {};
         if (avec) {
@@ -632,7 +644,7 @@ function EUC_SUIVI2_calculer_(src, annee, aujourdhui) {
           return;
         }
         var jf = (!d || !(statut === 'ANNULEE' || statut === 'INTERROMPUE')) ? jotformSur(jotform[e.id], p) : null;
-        if (jf) { r.avec.push(e.id); r.sources[e.id] = 'JOTFORM'; r.statuts[e.id] = 'AVEC'; if (!r.fiches[e.id] || !r.fiches[e.id].entreprise) r.fiches[e.id] = jf.fiche; else EUC_SUIVI2_completerFiche_(r.fiches[e.id], jf.fiche); return; }
+        if (jf) { r.avec.push(e.id); r.sources[e.id] = 'JOTFORM'; r.statuts[e.id] = 'AVEC'; if (!r.fiches[e.id] || !r.fiches[e.id].entreprise) { var rup = r.fiches[e.id] && r.fiches[e.id].ruptures; r.fiches[e.id] = rup ? Object.assign({}, jf.fiche, { ruptures: rup }) : jf.fiche; } else EUC_SUIVI2_completerFiche_(r.fiches[e.id], jf.fiche); return; }
         r.sans.push(e.id);
         if (statut === 'ANNULEE' || statut === 'INTERROMPUE') r.annulees.push(e.id);
         /* Motif, pour l'écran de contrôle et l'affichage « sans convention ». */

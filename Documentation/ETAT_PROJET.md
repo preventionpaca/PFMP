@@ -1,5 +1,12 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 10 décembre 2026 — DEV763 : rupture et convention de remplacement dans le tableau de suivi
+
+- Constat : après une rupture (dossier interrompu) et la création d'une convention de remplacement encore à compléter, le tableau de suivi affichait toujours « Convention enregistrée » avec l'entreprise du dépôt en ligne d'origine (même numéro que le dossier interrompu), sans mention de rupture ; les ordres de mission pouvaient reprendre cette entreprise.
+- Correction (`EUC_SUIVI2_Moteur.js`, recalcul forcé `1.0.0-dev.763`) : un dépôt en ligne dont le dossier de même numéro est interrompu ou annulé ne vaut plus convention. Tant que la convention de remplacement n'a pas d'entreprise : statut « Sans convention », « Rupture : entreprise — interrompue le … » et « Nouvelle convention à compléter » (tableau et export) ; aucune entreprise n'est proposée aux ordres de mission. Une fois la convention de remplacement complétée (QR ou bureau), ou une nouvelle entreprise déclarée en ligne, c'est elle qui est retenue, rupture rappelée dessous.
+- Inchangé : dépôt validé sans dossier ou avec dossier actif ; dossier interrompu sans remplacement (« Interrompue »).
+- Tests : `tests/run-dev763-tests.js` (5).
+
 ## Mise à jour du 10 décembre 2026 — DEV762 : rupture d'un dépôt en ligne déjà validé
 
 - Constat (dossier réel, sans donnée ici) : « Déclarer une rupture » dans « Corriger un dépôt en ligne » répondait « Ce dépôt est déjà traité (VALIDEE) » dès que le dépôt avait son dossier de convention ; après « Enregistrer l'interruption », le formulaire « Corriger la convention » s'affichait vide (vue renvoyée sans les champs) ; le dépôt validé apparaissait en double dans la recherche (« dépôt en ligne » à côté du dossier).

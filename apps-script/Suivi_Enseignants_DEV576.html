@@ -202,6 +202,8 @@ var D=<?!= donnees ?>,CFG=<?!= config ?>;
         if(f.enregistreLe)badge+='<span class="petit">Enregistrée le '+dfr(f.enregistreLe)+(f.numero?' · '+esc(f.numero):'')+'</span>';
         /* DEV753 : convention précédente interrompue (rupture) rappelée sous la convention en cours. */
         (f.ruptures||[]).forEach(function(r){badge+='<span class="rupture753">Rupture : '+esc(r.entreprise)+(r.fin?' — interrompue le '+dfr(r.fin):'')+(r.motif?'<br><small>'+esc(r.motif)+'</small>':'')+'</span>';});
+        /* DEV763 : convention de remplacement créée, entreprise pas encore saisie. */
+        if(f.remplacement)badge+='<span class="decale">Nouvelle convention à compléter (entreprise non saisie)</span>';
         /* DEV740 : dépôt validé sous réserve par le bureau. */
         if(f.reserve)badge+='<span class="decale">Sous réserve de validation de l’entreprise</span>';
       }
@@ -422,7 +424,7 @@ var D=<?!= donnees ?>,CFG=<?!= config ?>;
           var l=p.lignes[e[0]]||['SANS',-1,'','',0],f=l[1]>=0?D.fiches[l[1]]:null,st=l[0],app=c.ce||st==='APPRENTI'||!!l[4];
           var statut=LIB[st]||st;
           if((st==='APPRENTI'||st==='CONTRAT')&&f&&f.contratDebut)statut+='\nContrat depuis le '+dfr(f.contratDebut);
-          if(st!=='APPRENTI'&&!c.ce&&f&&!p.pdif){if(f.debut&&f.debut>p.debut)statut+='\nDébut décalé : '+dfr(f.debut);if(f.fin&&f.fin>p.fin)statut+='\nFin prolongée : '+dfr(f.fin);if(f.enregistreLe)statut+='\nEnregistrée le '+dfr(f.enregistreLe)+(f.numero?'\n'+f.numero:'');if(f.reserve)statut+='\nSous réserve de validation de l’entreprise';(f.ruptures||[]).forEach(function(r){statut+='\nRupture : '+r.entreprise+(r.fin?' — interrompue le '+dfr(r.fin):'');});}if(l[7]!==undefined&&l[7]!==0)statut+=l[7]?'\nSignée par le proviseur le '+dfr(l[7]):'\nEn attente de signature du proviseur';
+          if(st!=='APPRENTI'&&!c.ce&&f&&!p.pdif){if(f.debut&&f.debut>p.debut)statut+='\nDébut décalé : '+dfr(f.debut);if(f.fin&&f.fin>p.fin)statut+='\nFin prolongée : '+dfr(f.fin);if(f.enregistreLe)statut+='\nEnregistrée le '+dfr(f.enregistreLe)+(f.numero?'\n'+f.numero:'');if(f.reserve)statut+='\nSous réserve de validation de l’entreprise';(f.ruptures||[]).forEach(function(r){statut+='\nRupture : '+r.entreprise+(r.fin?' — interrompue le '+dfr(r.fin):'');});if(f.remplacement)statut+='\nNouvelle convention à compléter';}if(l[7]!==undefined&&l[7]!==0)statut+=l[7]?'\nSignée par le proviseur le '+dfr(l[7]):'\nEn attente de signature du proviseur';
           if(l[4])statut+='\nApprenti depuis le '+dfr(l[4][0]);
           lignes.push([(app?'(A) ':'')+e[1],statut,(f&&f.entreprise||'')+(f&&f.nomSaisi?'\n(saisi : '+f.nomSaisi+')':''),(f&&f.adresse||'')+(f&&f.lieu?'\nLIEU DU STAGE : '+f.lieu:''),texteCoord(f&&f.contact),texteCoord(f&&f.tuteur),c.pp.join('\n'),l[2]||'',l[3]||'']);
           styles.push({app:app,st:st});bruts.push({contact:(f&&f.contact)||null,tuteur:(f&&f.tuteur)||null});

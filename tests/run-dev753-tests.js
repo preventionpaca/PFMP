@@ -12,7 +12,7 @@ test('rupture rappelée : entreprise, date de fin réelle, motif ; jamais la con
   assert.deepEqual(r,[{entreprise:'GARAGE ANCIEN FICTIF',fin:'2026-11-30',motif:'Rupture initiée par le jeune (fictif).'}]);
   assert.equal(c.EUC_DEV753_ruptures_([encours],encours,{}).length,0);});
 test('branchements : modèle recalculé (version), motif retiré hors administration, affichage et export',()=>{
-  const m=read('apps-script/EUC_SUIVI2_Moteur.js');assert.match(m,/EUC_SUIVI2_VERSION_ = '1\.0\.0-dev\.753'/);assert.ok(m.includes('fiche.ruptures = rp'));
+  const m=read('apps-script/EUC_SUIVI2_Moteur.js');assert.match(m,/EUC_SUIVI2_VERSION_ = '1\.0\.0-dev\.(75[3-9]|7[6-9]\d|[89]\d\d)'/);assert.ok(m.includes('fiche.ruptures = rp'));
   assert.ok(read('apps-script/EUC_SUIVI2_Enseignants.js').includes('if (!admin) (vue.fiches || []).forEach(function(f) { if (f) (f.ruptures || []).forEach(function(r) { delete r.motif; }); });'));
   const h=read('apps-script/Suivi_Enseignants_DEV576.html');assert.ok(h.includes('<span class="rupture753">Rupture : ')&&h.includes("statut+='\\nRupture : '+r.entreprise"));});
 console.log('\n'+n+' tests DEV753 réussis.');
