@@ -323,11 +323,12 @@ const DOSSIERS_INIT=<?!= dossiersJson ?>;
   function setStatus(t,k){status.className=k||'';status.textContent=t||''}
   /* DEV761 : une correction montre ses valeurs avant → après, et peut être reprise (formulaire prérempli avec les valeurs d'avant). */
   function EUC761_lib(k){const el=document.querySelector('[data-corr="'+k+'"]');const s=el&&el.closest('label')&&el.closest('label').querySelector('span');return s?s.textContent:k}
+  function EUC761_val(k,v){v=v==null?'':String(v);if(/^Date_/.test(k)&&/^\d{9,10}(\.\d+)?$/.test(v))return new Date(Number(v)*1000).toISOString().slice(0,10);return v}
   function EUC761_detail(x,i){
     const av=x&&x.avant||{},ap=x&&x.apres||{},cles=Object.keys(ap);
     if(!cles.length)return '';
     return '<div class="hist761" style="margin:4px 0 10px;padding:8px 10px;background:#fffaf0;border-left:3px solid #f59e0b;border-radius:6px;font-size:13px">'+
-      cles.map(function(k){return '<div>'+esc(EUC761_lib(k))+' : « '+esc(av[k]==null?'':av[k])+' » → « '+esc(ap[k])+' »</div>'}).join('')+
+      cles.map(function(k){return '<div>'+esc(EUC761_lib(k))+' : « '+esc(EUC761_val(k,av[k]))+' » → « '+esc(EUC761_val(k,ap[k]))+' »</div>'}).join('')+
       '<button type="button" class="secondary" data-reprise761="'+i+'" style="margin-top:6px">Reprendre les valeurs d’avant cette correction</button></div>';
   }
   window.EUC761_detail=EUC761_detail;
@@ -338,7 +339,7 @@ const DOSSIERS_INIT=<?!= dossiersJson ?>;
     let n=0;
     Object.keys(x.apres||{}).forEach(function(k){
       const el=document.querySelector('[data-corr="'+k+'"]');if(!el)return;
-      let v=x.avant[k]==null?'':String(x.avant[k]);
+      let v=EUC761_val(k,x.avant[k]);
       if(el.type==='date'){const m=/^(\d{4}-\d{2}-\d{2})/.exec(v);v=m?m[1]:'';}
       el.value=v;n++;
     });

@@ -1002,6 +1002,8 @@ function EUC_ADMIN_WORKFLOW_corrigerV149(accesId,changements,motif){
     if(!allowed[k])return;
     var nv=(k==='Date_debut'||k==='Date_fin')?String(changements[k]||'').trim():EUC_ADMIN_WORKFLOW_txtV144_(changements[k],1000);
     var ov=a[k];
+    /* DEV761 : date Grist (secondes) et date du formulaire (AAAA-MM-JJ) comparées au même format : plus de fausse correction de dates. */
+    if((k==='Date_debut'||k==='Date_fin')&&typeof EUC_IMPORT_dateExistanteISO_==='function')ov=EUC_IMPORT_dateExistanteISO_(ov);
     if(String(ov==null?'':ov)===String(nv==null?'':nv))return;
     avant[k]=ov==null?'':ov;apres[k]=nv;fields[k]=nv;
   });
