@@ -1,5 +1,11 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 15 décembre 2026 — DEV764 : liste de prospection des entreprises (Book, administration)
+
+- Book des entreprises, administration : bouton « Liste prospection ». Une ligne par entreprise retenue par les filtres actuels (domaine d'activité, diplôme, classe, période, ville, années, entreprise, professeur ; toutes les pages) : entreprise, adresse, code postal, ville, responsable le plus récent, son téléphone et son courriel. Case « Seulement les entreprises avec téléphone ou courriel ». Exports « Exporter Excel (.xlsx) » (filtre automatique sur les colonnes) et « Télécharger le PDF » ; aucun élève dans la liste.
+- Lecture seule (`EUC_DEV538_bookData`, contrôle administrateur) ; bouton absent du Book des personnels. Boutons désactivés avec indicateur, état rétabli en succès, erreur et délai (2 min pour la liste, 60 s pour un export).
+- Tests : `tests/run-dev764-tests.js` (4).
+
 ## Mise à jour du 10 décembre 2026 — DEV763 : rupture et convention de remplacement dans le tableau de suivi
 
 - Constat : après une rupture (dossier interrompu) et la création d'une convention de remplacement encore à compléter, le tableau de suivi affichait toujours « Convention enregistrée » avec l'entreprise du dépôt en ligne d'origine (même numéro que le dossier interrompu), sans mention de rupture ; les ordres de mission pouvaient reprendre cette entreprise.
