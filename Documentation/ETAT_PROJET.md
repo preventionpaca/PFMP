@@ -6,6 +6,7 @@
 - Lecture seule (`EUC_DEV538_bookData`, contrôle administrateur) ; bouton absent du Book des personnels. Boutons désactivés avec indicateur, état rétabli en succès, erreur et délai (2 min pour la liste, 60 s pour un export).
 - Suite (constat en réel) : beaucoup de conventions n'ont pas de responsable saisi, seulement un tuteur (téléphone et courriel) ; la liste reprenait alors une ligne vide. Désormais : contact = responsable le plus récent joignable, à défaut tuteur le plus récent joignable, colonne « Rôle » (Responsable / Tuteur). Téléphones uniformisés (« 04 93 84 42 20 », +33 ramené à 0, Monaco « +377 … ») ; une saisie illisible reste telle quelle.
 - Tests : `tests/run-dev764-tests.js` (6).
+- Tentative DEV765 (restauration des responsables JotForm dans les lignes du Book, @1345) : la liste du Book est revenue vide sur le vert ; retour contrôlé sur @1344 et commit annulé (ef69ad3). Cause des responsables vides non établie : à confirmer sur une saisie réelle avant toute nouvelle correction.
 
 ## Mise à jour du 10 décembre 2026 — DEV763 : rupture et convention de remplacement dans le tableau de suivi
 
