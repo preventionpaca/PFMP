@@ -7,13 +7,6 @@
 - Suite (constat en réel) : beaucoup de conventions n'ont pas de responsable saisi, seulement un tuteur (téléphone et courriel) ; la liste reprenait alors une ligne vide. Désormais : contact = responsable le plus récent joignable, à défaut tuteur le plus récent joignable, colonne « Rôle » (Responsable / Tuteur). Téléphones uniformisés (« 04 93 84 42 20 », +33 ramené à 0, Monaco « +377 … ») ; une saisie illisible reste telle quelle.
 - Tests : `tests/run-dev764-tests.js` (6).
 
-## DEV765 — Book des entreprises : responsables saisis en ligne restaurés (15 décembre 2026)
-
-- Constat : des conventions issues de l'ancien import du formulaire en ligne (JotForm) n'ont pas les champs responsable remplis, alors que l'élève les avait saisis (« Nom du responsable », téléphone et courriel de l'entreprise conservés dans la saisie brute). La restauration en lecture seule existante (DEV528) servait à la consolidation, pas aux lignes du Book (accès conventions).
-- Correction : `EUC_DEV765_restaurerResponsables_` complète, sur une copie des lignes lues et sans aucune écriture Grist, le responsable manquant à partir de la saisie validée/importée du même élève et de la même entreprise (SIRET), ou à défaut des mêmes dates ; un responsable déjà saisi n'est jamais remplacé ; une saisie d'une autre entreprise n'est jamais reprise. Cache des listes du Book renouvelé (v:5).
-- Les conventions où l'élève n'a réellement saisi que le tuteur restent couvertes par le repli tuteur de la liste de prospection (DEV764).
-- Tests : `tests/run-dev765-tests.js` (3).
-
 ## Mise à jour du 10 décembre 2026 — DEV763 : rupture et convention de remplacement dans le tableau de suivi
 
 - Constat : après une rupture (dossier interrompu) et la création d'une convention de remplacement encore à compléter, le tableau de suivi affichait toujours « Convention enregistrée » avec l'entreprise du dépôt en ligne d'origine (même numéro que le dossier interrompu), sans mention de rupture ; les ordres de mission pouvaient reprendre cette entreprise.

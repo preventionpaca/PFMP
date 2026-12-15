@@ -332,25 +332,6 @@ function EUC_DEV445_geoSnapshotDetails_(q){
   }
   return out;
 }
-/* DEV765 : seule la saisie en ligne de la même entreprise (SIRET) ou, sans SIRET, des mêmes dates est reprise :
- * un élève qui a changé d'entreprise ne prête jamais le responsable de l'une à l'autre. Copie des lignes, aucune écriture. */
-function EUC_DEV765_restaurerResponsables_(rows){
-  if(typeof EUC_DEV528_jotformContactIndex_!=='function'||typeof EUC_DEV528_contactKey_!=='function')return rows;
-  var manque=(rows||[]).some(function(r){var a=r.fields||r;return !EUC_DEV441_t_(a.Responsable_nom)&&!EUC_DEV441_t_(a.Responsable_prenom)||!EUC_DEV441_t_(a.Responsable_telephone)||!EUC_DEV441_t_(a.Responsable_courriel);});
-  if(!manque)return rows;
-  var idx;try{idx=EUC_DEV528_jotformContactIndex_()||{};}catch(e){return rows;}
-  var ref=function(v){return EUC_DEV441_n_(typeof EUC_DEV340_ref_==='function'?EUC_DEV340_ref_(v):(Array.isArray(v)?v[1]:v));},first=function(a,b){return EUC_DEV441_t_(a)||EUC_DEV441_t_(b);};
-  return rows.map(function(r){
-    var a=Object.assign({},r.fields||r,{id:r.id}),eleve=ref(a.Eleve),classe=ref(a.Classe_convention),siret=EUC_DEV441_t_(a.Entreprise_siret||a.Entreprise_siret_snapshot).replace(/\D/g,''),c=null;
-    if(!eleve)return a;
-    if(siret.length===14)c=(idx.exact||{})[EUC_DEV528_contactKey_(eleve,classe,siret)]||(idx.loose||{})[EUC_DEV528_looseKey_(eleve,siret)]||null;
-    else if(classe&&typeof EUC_DEV530_periodKey_==='function'&&typeof EUC_DEV530_date_==='function')c=(idx.period||{})[EUC_DEV530_periodKey_(eleve,classe,a.Date_debut||a.Date_declaree_debut,a.Date_fin||a.Date_declaree_fin)]||null;
-    if(!c)return a;
-    if(!EUC_DEV441_t_(a.Responsable_nom)&&!EUC_DEV441_t_(a.Responsable_prenom))a.Responsable_nom=EUC_DEV441_t_(c.nom);
-    a.Responsable_telephone=first(a.Responsable_telephone,c.telephone);a.Responsable_courriel=first(a.Responsable_courriel,c.courriel);
-    return a;
-  });
-}
 function EUC_DEV513_geoAccessDetails_(q){
   q=q||{};var y=EUC_DEV368_year(q.annee),fam=EUC_DEV441_t_(q.famille).toUpperCase(),cid=EUC_DEV441_n_(q.classeId),pid=EUC_DEV441_n_(q.periodeId),allowed={},classInfo={},rows=[],groups={};
   try{(EUC_DEV441_catalog_(y,false).classes||[]).forEach(function(c){var id=EUC_DEV441_n_(c.classeId),periods={};(c.periodes||[]).forEach(function(p){var periodId=EUC_DEV441_n_(p.id||p.periodeId);if(periodId)periods[String(periodId)]=EUC_DEV441_t_(p.libelle||p.nom);});if(id)classInfo[String(id)]={famille:EUC_DEV441_t_(c.famille).toUpperCase(),nom:EUC_DEV441_t_(c.classe),periodes:periods};});}catch(eCatalog){}
@@ -372,9 +353,6 @@ function EUC_DEV513_geoAccessDetails_(q){
     if(typeof EUC_DEV190G_fastRecords_==='function')rows=EUC_DEV190G_fastRecords_(EUC_CONVENTION_ACCES_TABLE_,filters)||[];
     else if(typeof EUC_CONVENTION_lireAccesFraisV108_==='function')rows=EUC_CONVENTION_lireAccesFraisV108_()||[];
   }catch(eRows){rows=[];}
-  /* DEV765 : responsables saisis par l'élève dans le formulaire en ligne (JotForm) mais non recopiés dans la
-   * convention par l'ancien import : restaurés en lecture seule (DEV528), sur une copie — rien n'est écrit. */
-  rows=EUC_DEV765_restaurerResponsables_(rows);
   rows.forEach(function(r){
     var a=r.fields||r,ac=EUC_DEV441_n_(typeof EUC_DEV340_ref_==='function'?EUC_DEV340_ref_(a.Classe_convention):a.Classe_convention),ap=EUC_DEV441_n_(typeof EUC_DEV340_ref_==='function'?EUC_DEV340_ref_(a.Periode):a.Periode),status=EUC_DEV441_t_(a.Statut_administratif||a.Statut).toUpperCase(),rowFamily=EUC_DEV441_t_(a.Famille||a.Famille_formation||a.Classe_famille).toUpperCase();
     if(EUC_DEV441_t_(a.Annee_scolaire)!==y||!ac||!ap||(Object.keys(allowed).length&&!allowed[String(ac)])||(fam&&rowFamily&&rowFamily!==fam)||(pid&&ap!==pid)||a.Revoked===true||a.Supprimee_admin===true||status.indexOf('INTERROMP')>=0||status.indexOf('ANNULEE')>=0)return;
