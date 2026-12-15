@@ -409,7 +409,7 @@ function EUC_DEV572_ecrire_(key,value){try{var raw=JSON.stringify(value),size=90
 function EUC_DEV572_requete_(q){q=q||{};var o={};['annee','fenetre','famille','domaine','diplome','niveau','classe','periode','ville','entreprise','eleve','professeur','tri','classeId','periodeId'].forEach(function(k){var v=q[k];if(v!==undefined&&v!==null&&String(v)!=='')o[k]=String(v);});return o;}
 function EUC_DEV572_sansFiltre_(q){return Object.keys(EUC_DEV572_requete_(q)).every(function(k){return['annee','fenetre','tri'].indexOf(k)>=0;});}
 function EUC_DEV572_cleFacettes_(groupe,annee,fenetre){return'EUC_DEV572_F4_'+groupe+'_'+String(annee||'ALL').replace(/[^\w-]/g,'')+'_'+String(Number(fenetre)||3);}
-function EUC_DEV572_cleListe_(q,extra){var rev=EUC_DEV549_publicBookRevision_(EUC_DEV538_yearsForScope_(q||{}));return'EUC_DEV572_H_'+EUC_DEV549_digest_(JSON.stringify({v:4,rev:rev,q:extra})).replace(/[^\w]/g,'');}
+function EUC_DEV572_cleListe_(q,extra){var rev=EUC_DEV549_publicBookRevision_(EUC_DEV538_yearsForScope_(q||{}));return'EUC_DEV572_H_'+EUC_DEV549_digest_(JSON.stringify({v:5,rev:rev,q:extra})).replace(/[^\w]/g,'');}
 /* Liste complète d'une année (ou fenêtre), calculée une fois par révision des
  * données et partagée par tous les personnels. */
 /* DEV588 : une entreprise du Book sans SIRET (ancienne saisie, fiche sans SIRET recopié) le retrouve
