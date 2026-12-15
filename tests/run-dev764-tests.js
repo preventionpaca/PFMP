@@ -67,6 +67,7 @@ test('boutons : indicateur, double clic bloqué, état rétabli (succès, erreur
   assert.match(html, /<th>Entreprise<\/th><th>Adresse<\/th><th>Code postal<\/th><th>Ville<\/th><th>Contact<\/th><th>Rôle<\/th><th>Téléphone<\/th><th>Courriel<\/th>/);
   assert.match(bloc, /'<tr><td colspan="8" class="muted">Aucune entreprise pour ces filtres\.<\/td><\/tr>'/, 'état vide');
   assert.match(html, /#prospection764Dlg \.directory-table\{min-width:0;font-size:13px\}/, 'tableau lisible sans défilement horizontal');
+  assert.match(html, /#prospection764Dlg td:nth-child\(6\),#prospection764Dlg td:nth-child\(7\)\{overflow-wrap:normal;white-space:nowrap\}/, 'rôle et téléphone jamais coupés');
 });
 
 console.log('\n' + n + ' tests DEV764 réussis.');
