@@ -4,7 +4,8 @@
 
 - Book des entreprises, administration : bouton « Liste prospection ». Une ligne par entreprise retenue par les filtres actuels (domaine d'activité, diplôme, classe, période, ville, années, entreprise, professeur ; toutes les pages) : entreprise, adresse, code postal, ville, responsable le plus récent, son téléphone et son courriel. Case « Seulement les entreprises avec téléphone ou courriel ». Exports « Exporter Excel (.xlsx) » (filtre automatique sur les colonnes) et « Télécharger le PDF » ; aucun élève dans la liste.
 - Lecture seule (`EUC_DEV538_bookData`, contrôle administrateur) ; bouton absent du Book des personnels. Boutons désactivés avec indicateur, état rétabli en succès, erreur et délai (2 min pour la liste, 60 s pour un export).
-- Tests : `tests/run-dev764-tests.js` (4).
+- Suite (constat en réel) : beaucoup de conventions n'ont pas de responsable saisi, seulement un tuteur (téléphone et courriel) ; la liste reprenait alors une ligne vide. Désormais : contact = responsable le plus récent joignable, à défaut tuteur le plus récent joignable, colonne « Rôle » (Responsable / Tuteur). Téléphones uniformisés (« 04 93 84 42 20 », +33 ramené à 0, Monaco « +377 … ») ; une saisie illisible reste telle quelle.
+- Tests : `tests/run-dev764-tests.js` (6).
 
 ## Mise à jour du 10 décembre 2026 — DEV763 : rupture et convention de remplacement dans le tableau de suivi
 

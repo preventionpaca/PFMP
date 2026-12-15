@@ -23,10 +23,28 @@ test('une ligne par entreprise, responsable le plus récent (premier de la liste
     { entreprise: 'SANS CONTACT', adresse: '', ville: 'ANTIBES' },
     { entreprise: '' }]));
   assert.deepStrictEqual(l.map(x => x.entreprise), ['ATELIER ALPHA', 'GARAGE ZETA', 'SANS CONTACT']);
-  assert.deepStrictEqual(l[1], { entreprise: 'GARAGE ZETA', rue: '2 RUE FICTIVE', cp: '06000', ville: 'NICE', responsable: 'Jean RECENT', telephone: '04 00 00 00 01', courriel: 'recent@exemple.invalid' });
+  assert.deepStrictEqual(l[1], { entreprise: 'GARAGE ZETA', rue: '2 RUE FICTIVE', cp: '06000', ville: 'NICE', responsable: 'Jean RECENT', role: 'Responsable', telephone: '04 00 00 00 01', courriel: 'recent@exemple.invalid' });
   assert.equal(l[0].telephone, '04 11 11 11 11'); assert.equal(l[0].courriel, 'a@exemple.invalid');
-  assert.deepStrictEqual(l[2], { entreprise: 'SANS CONTACT', rue: '', cp: '', ville: 'ANTIBES', responsable: '', telephone: '', courriel: '' });
+  assert.deepStrictEqual(l[2], { entreprise: 'SANS CONTACT', rue: '', cp: '', ville: 'ANTIBES', responsable: '', role: '', telephone: '', courriel: '' });
   assert.ok(!JSON.stringify(l).includes('ELEVE'), 'aucun élève');
+});
+
+test('sans responsable joignable (convention avec le seul tuteur) : le tuteur le plus récent est repris, rôle indiqué', () => {
+  const l = J(ctx.window.EUC764_lignes([
+    { entreprise: 'CARROSSERIE FICTIVE', adresse: 'AVENUE TEST 06700 SAINT-LAURENT-DU-VAR', responsables: [], tuteurs: [{ nom: 'Paul TUTEUR', telephones: ['0493000000'], courriels: ['atelier@exemple.invalid'] }] },
+    { entreprise: 'NOM SEUL', adresse: '1 RUE A 06000 NICE', responsables: [{ nom: 'Sans Coordonnées' }], tuteurs: [{ nom: 'Tuteur Joignable', courriels: ['t@exemple.invalid'] }] },
+    { entreprise: 'RIEN', adresse: '1 RUE B 06000 NICE', responsables: [{ nom: 'Nom Connu' }], tuteurs: [] }]));
+  assert.deepStrictEqual([l[0].responsable, l[0].role, l[0].telephone, l[0].courriel], ['Paul TUTEUR', 'Tuteur', '04 93 00 00 00', 'atelier@exemple.invalid']);
+  assert.deepStrictEqual([l[1].responsable, l[1].role, l[1].courriel], ['Tuteur Joignable', 'Tuteur', 't@exemple.invalid'], 'un responsable sans coordonnées cède la place au tuteur joignable');
+  assert.deepStrictEqual([l[2].responsable, l[2].role, l[2].telephone], ['Nom Connu', 'Responsable', '']);
+});
+
+test('téléphones uniformisés (France, +33, Monaco) ; numéro illisible laissé tel quel', () => {
+  const f = ctx.window.EUC764_telephone;
+  assert.equal(f('0493844220'), '04 93 84 42 20'); assert.equal(f('04.92.02.68.68'), '04 92 02 68 68'); assert.equal(f('06-20-98-30-62'), '06 20 98 30 62');
+  assert.equal(f('+33 6 12 34 56 78'), '06 12 34 56 78'); assert.equal(f('0033493000000'), '04 93 00 00 00');
+  assert.equal(f('+377 93 15 00 00'), '+377 93 15 00 00'); assert.equal(f('00377612345678'), '+377 6 12 34 56 78');
+  assert.equal(f('04 93 / 06 12'), '04 93 / 06 12'); assert.equal(f(''), '');
 });
 
 test('administration seulement, mêmes filtres que le Book (toutes les pages), lecture seule', () => {
@@ -46,8 +64,8 @@ test('boutons : indicateur, double clic bloqué, état rétabli (succès, erreur
   assert.match(bloc, /function exporter\(b,format\)\{if\(b\.disabled\)return;occupe\(b,true,'Export…'\)/);
   assert.match(bloc, /xlsx@0\.18\.5/); assert.match(bloc, /window\.XLSX\.writeFile\(wb,nom\('xlsx'\)\)/); assert.match(bloc, /doc\.save\(nom\('pdf'\)\)/);
   assert.match(bloc, /\.catch\(function\(e\)\{if\(fini\)return;fin\(\);statut\('Export impossible/);
-  assert.match(html, /<th>Entreprise<\/th><th>Adresse<\/th><th>Code postal<\/th><th>Ville<\/th><th>Responsable<\/th><th>Téléphone<\/th><th>Courriel<\/th>/);
-  assert.match(bloc, /'<tr><td colspan="7" class="muted">Aucune entreprise pour ces filtres\.<\/td><\/tr>'/, 'état vide');
+  assert.match(html, /<th>Entreprise<\/th><th>Adresse<\/th><th>Code postal<\/th><th>Ville<\/th><th>Contact<\/th><th>Rôle<\/th><th>Téléphone<\/th><th>Courriel<\/th>/);
+  assert.match(bloc, /'<tr><td colspan="8" class="muted">Aucune entreprise pour ces filtres\.<\/td><\/tr>'/, 'état vide');
   assert.match(html, /#prospection764Dlg \.directory-table\{min-width:0;font-size:13px\}/, 'tableau lisible sans défilement horizontal');
 });
 
