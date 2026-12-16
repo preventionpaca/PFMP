@@ -67,6 +67,8 @@ test('page : aperçu obligatoire, boutons avec indicateur et délai, rattrapage 
   assert.strictEqual(c.etatJour('2027-02-06', {}, [{ type: 'COURS', debut: '2027-01-18', fin: '2027-02-05' }], {}).c, 'we');
   assert.strictEqual(c.etatJour('2027-02-06', {}, [{ type: 'ENT.', debut: '2027-02-08', fin: '2027-02-12' }], {}).lycee, true);
   assert.ok(h.includes("$('recapFormateurs').innerHTML='';$('recapFormateurs').classList.add('noprint');"), 'pas de page blanche au verso sans formateurs');
+  assert.ok(h.includes('body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}'), 'couleurs imprimées même sans « Graphiques d’arrière-plan »');
+  assert.ok(h.includes('max-width:\'+Math.max(800,mois.length*100+20)+\'px'), 'colonnes étroites');
   for (const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(m[1].replace(/<\?!?=.*?\?>/g, '""'));
 });
 console.log('\n' + n + ' tests DEV766 réussis.');

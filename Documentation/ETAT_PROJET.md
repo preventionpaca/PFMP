@@ -7,7 +7,7 @@
 - Heures saisissables jusqu'à trois mois après la fin de l'année scolaire, comme les périodes.
 - Un calendrier donné en périodes COURS ignore les samedis de rattrapage généraux. Le cadre vide au-dessus du calendrier imprimé est retiré.
 - Tests : `tests/run-dev766-tests.js` (6). TSEC 2026-2027 remplacé en réel le 16 décembre 2026 (@1346, autorisation explicite) : 16 périodes créées, 43 désactivées, 1 identique ; relecture : 17 périodes, 76 jours, 539 h.
-- Impression : plus de page blanche au verso quand la formation n'a pas de décompte par formateur.
+- Impression : plus de page blanche au verso quand la formation n'a pas de décompte par formateur. Les couleurs et la légende des calendriers par formation et du récapitulatif des périodes sortent même si « Graphiques d'arrière-plan » est décoché. Sans colonne des intervenants, la largeur du calendrier suit le nombre de mois (colonnes D, J, H étroites).
 
 ## Mise à jour du 15 décembre 2026 — DEV764 : liste de prospection des entreprises (Book, administration)
 
