@@ -1,5 +1,13 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 16 décembre 2026 — DEV766 : remplacer le calendrier d'une seule formation
+
+- Besoin : le TSEC est raccourci (539 h, du 18/01/2027 au 17/09/2027). La publication complète toucherait toutes les classes.
+- Calendrier d'une formation en alternance ou continue : bloc « Remplacer le calendrier de cette formation ». On colle les jours de cours par plages (« = 8 h » pour un horaire différent) ; les autres jours ouvrés passent en entreprise. Aperçu obligatoire en lecture seule, puis écriture limitée à cette formation : nouvelles périodes créées dans Planning_Periodes (COURS et ENT.), anciennes désactivées, jamais supprimées ; version du générateur, dates et heures mises à jour. Refus si un dossier ou une affectation utilise une ancienne période, ou si les données ont changé depuis l'aperçu.
+- Heures saisissables jusqu'à trois mois après la fin de l'année scolaire, comme les périodes.
+- Un calendrier donné en périodes COURS ignore les samedis de rattrapage généraux. Le cadre vide au-dessus du calendrier imprimé est retiré.
+- Tests : `tests/run-dev766-tests.js` (6). Le remplacement réel du TSEC est une action distincte, à faire sur le vert après publication.
+
 ## Mise à jour du 15 décembre 2026 — DEV764 : liste de prospection des entreprises (Book, administration)
 
 - Book des entreprises, administration : bouton « Liste prospection ». Une ligne par entreprise retenue par les filtres actuels (domaine d'activité, diplôme, classe, période, ville, années, entreprise, professeur ; toutes les pages) : entreprise, adresse, code postal, ville, responsable le plus récent, son téléphone et son courriel. Case « Seulement les entreprises avec téléphone ou courriel ». Exports « Exporter Excel (.xlsx) » (filtre automatique sur les colonnes) et « Télécharger le PDF » ; aucun élève dans la liste.

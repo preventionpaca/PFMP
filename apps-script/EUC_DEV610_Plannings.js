@@ -1030,7 +1030,8 @@ function EUC_DEV610_enregistrerHeures(q) {
   var existants = {}; EUC_DEV610_heures_(code).forEach(function(x) { if (x.ligne === l.code) existants[x.date] = x.id; });
   var maintenant = new Date().toISOString(), creer = [], modifier = [], vus = {};
   (q.jours || []).forEach(function(j) {
-    var date = EUC_DEV610_t_(j.date); if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < annee.debut || date > annee.fin) throw new Error('Date hors de l’année ' + code + ' : ' + date + '.');
+    var date = EUC_DEV610_t_(j.date); /* Même dépassement de trois mois que les périodes (DEV766 : TSEC jusqu'en septembre). */
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < annee.debut || date > EUC_DEV610_plus_(annee.fin, 92)) throw new Error('Date hors de l’année ' + code + ' : ' + date + '.');
     if (vus[date]) throw new Error('Jour en double : ' + date + '.'); vus[date] = 1;
     /* Saisie à la journée (hj, iv) : les anciennes colonnes par demi-journée sont vidées. Sinon, ancienne saisie gardée. */
     var jour = 'hj' in j || 'iv' in j, f = { Annee_scolaire: code, Ligne: l.code, Date: Math.round(Date.parse(date + 'T00:00:00Z') / 1000), Date_modification: maintenant };

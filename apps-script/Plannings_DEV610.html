@@ -183,7 +183,12 @@ table.heures tr.semH td{background:#e8eef7;border-top:2px solid #2b528f;padding:
   <section id="pCalendrier" class="panneau">
     <div class="barre noprint"><a class="bouton" id="retourAnnuel" href="#" target="_top">← Planning annuel</a><a class="bouton" id="retourFormations" href="#" target="_top">Plannings par formation</a><label>Autre formation <select id="autreFormation"></select></label><span style="flex:1"></span><label id="lIntervenants" title="Décoché : seulement le total d’heures de chaque journée (commande du CFA). Le PDF suit ce choix."><input type="checkbox" id="cIntervenants"> Afficher les intervenants et leurs heures</label><button type="button" id="voirPeriodes" title="Nouvelle page : périodes S1, S2… au lycée et P1, P2… en entreprise, pour le livret de suivi">Récapitulatif des périodes ↗</button><button type="button" id="imprimerCalendrier">Imprimer / PDF</button></div>
     <div class="cadre noprint barre" id="reglageFormation"><label>Début de la formation <input type="date" id="fDebut"></label><label>Fin <input type="date" id="fFin"></label><label style="flex:2">Intitulé du diplôme <input id="fIntitule" style="width:100%"></label><label style="flex:1">Formation <input id="fTitre" style="width:100%"></label><label style="flex:1">Classe <input id="fSousTitre" style="width:100%"></label><button type="button" class="plein" id="fEnregistrer">Enregistrer</button></div>
-    <div id="titreCalendrier" class="titreImpression" style="display:block"></div>
+    <details class="cadre noprint" id="remplacer766" hidden><summary><b>Remplacer le calendrier de cette formation</b></summary>
+      <p class="note">Jours de cours, une plage par ligne : <b>18/01/2027 → 05/02/2027</b> ; heures différentes : <b>03/05/2027 → 05/05/2027 = 8 h</b> ; autre type : <b>VISITE 15/02/2027 → 19/02/2027</b>. Les autres jours ouvrés, du premier au dernier cours, passent en entreprise. Les anciennes périodes de cette formation sont désactivées, jamais supprimées ; les autres formations ne changent pas.</p>
+      <textarea id="texte766" rows="10" style="width:100%" aria-label="Jours de cours"></textarea>
+      <div class="barre"><label>Heures par jour <input type="number" id="heures766" min="1" max="8" step="0.5" value="7" style="width:60px"></label><button type="button" id="apercu766">Aperçu</button><button type="button" class="plein" id="valider766" disabled>Remplacer dans Planning_Periodes</button></div>
+      <div id="resultat766" aria-live="polite"></div></details>
+    <div id="titreCalendrier" hidden></div>
     <div id="calendrier"></div>
     <div class="legende" id="legendeCalendrier"></div>
     <div id="recapFormateurs"></div>
@@ -390,7 +395,8 @@ function rendreFormations(){var blocs=[['Scolaires et mixités',['SCOLAIRE','MIX
  * complémentaire), hors des dates de la formation (grisé s'il n'y a aucune période), sinon jour au lycée.
  * Les événements (visite, appel, conseil…) colorent la case avec leur couleur normalisée. */
 function etatJour(iso,l,pers,fo){var d=new Date(iso+'T12:00:00Z'),wd=d.getUTCDay();var jp=(D.jours||[]).filter(function(x){return x.date===iso;})[0];
-  if(jp&&jp.nature==='TRAVAILLE')return {c:'',t:jp.libelle||'Jour travaillé',lycee:true};
+  /* DEV766 : un calendrier donné jour par jour (périodes COURS) ignore les rattrapages généraux du lycée. */
+  if(jp&&jp.nature==='TRAVAILLE'&&!pers.some(function(p){return EUC_DEV610_n_(p.type)==='COURS';}))return {c:'',t:jp.libelle||'Jour travaillé',lycee:true};
   if(wd===0||wd===6)return {c:'we'};if(FERIES[iso])return {c:'fe',t:FERIES[iso]};if(jp&&jp.nature==='NON_TRAVAILLE')return {c:'fe',t:jp.libelle||'Non travaillé'};
   var fond=null,comp=null,ev=[],evp=null;pers.forEach(function(p){if(p.debut<=iso&&p.fin>=iso){var x=evenement(p.type);if(x){if(ev.indexOf(x)<0)ev.push(x);if(!evp)evp=p;}else if(EUC_DEV610_estComplementaire_(p.type)){if(!comp)comp=p;}else if(!fond)fond=p;}});
   var vac=(D.toutesVacances||D.vacances).filter(function(v){return v.debut<=iso&&v.fin>=iso;})[0];
@@ -458,7 +464,7 @@ function rendreRecapAnnuel(){var z=$('recapAnnuel');if(!z)return;var R=recapAnnu
  * Un même intervenant le matin et l'après-midi (anciennes saisies par demi-journée) compte une seule fois. */
 function texteP(h){var l=[],par={};(h.interventions||[]).forEach(function(it){if(!(it.h>0))return;if(par[it.f])par[it.f].h+=it.h;else{par[it.f]={f:it.f,h:it.h};l.push(par[it.f]);}});return l.length===1?l[0].f:l.map(function(it){return it.f+' '+hfmt(it.h);}).join(' · ');}
 function rendreCalendrier(code){var garderEditeur=arguments[1]===true,l=ligne(code);LIGNE_COURANTE=code;if(!l){$('calendrier').innerHTML='<p class="erreur">Formation introuvable : '+esc(code)+'.</p>';$('heures').innerHTML='';return;}
-  preparerHeures(l);
+  preparerHeures(l);ouvrir766(l);
   /* Mois affichés : du mois de début au mois de fin de la formation (Bachelor d'octobre à octobre, TSEC de novembre à
    * octobre, CAP peintre de septembre à septembre) ; à défaut, l'année scolaire. Après le 31 août, les périodes viennent de
    * l'année suivante. */
@@ -948,6 +954,18 @@ $('nomsPronote').onclick=function(){var n=0;ORG.forEach(function(l){var v=l.cale
 $('fEnregistrer').onclick=function(){var code=LIGNE_COURANTE;if(!code)return;var q={annee:D.annee.code,ligne:code,debut:$('fDebut').value,fin:$('fFin').value,titre:$('fTitre').value,sousTitre:$('fSousTitre').value,intitule:$('fIntitule').value};
   if(q.debut&&q.fin&&q.fin<q.debut){message('La fin de la formation doit suivre son début.','erreur');return;}
   occupe(this,'Enregistrement…','EUC_DEV610_enregistrerFormation',q,function(r){D.formations=D.formations||{};D.formations[code]=r.formation;rendreCalendrier(code);message('<span class="ok">Dates et titres enregistrés.</span>');});};
+/* DEV766 : remplacement du calendrier d'une seule formation, toujours après un aperçu (lecture seule). */
+var APERCU766=null,LIGNE766='';
+function ouvrir766(l){$('remplacer766').hidden=!(l&&(l.calendrier==='CLASSE_ENTIERE'||l.calendrier==='GRETA'));if(LIGNE766!==l.code){LIGNE766=l.code;$('texte766').value='';perimer766();}}
+function perimer766(){APERCU766=null;$('valider766').disabled=true;$('resultat766').innerHTML='';}
+$('texte766').oninput=$('heures766').oninput=perimer766;
+$('apercu766').onclick=function(){if(SALE||HSALE){message('Enregistrez ou annulez d’abord les modifications en cours.','erreur');return;}perimer766();var q={annee:D.annee.code,ligne:LIGNE_COURANTE,texte:$('texte766').value,heuresJour:$('heures766').value};
+  occupe(this,'Calcul de l’aperçu…','EUC_DEV766_apercu',q,function(r){if(q.texte!==$('texte766').value||q.heuresJour!==$('heures766').value||q.ligne!==LIGNE_COURANTE)return;
+    var k=r.calcul,li=function(p){return '<li>'+esc(p.type)+' : '+dfr(p.debut)+' → '+dfr(p.fin)+'</li>';};q.empreinte=r.empreinte;APERCU766=q;$('valider766').disabled=r.dossiers>0;
+    $('resultat766').innerHTML='<p><b>'+k.joursCours+' jours de cours, '+hfmt(k.total)+' h</b>, du '+dfr(k.debut)+' au '+dfr(k.fin)+' · '+k.joursEntreprise+' jours en entreprise · '+Object.keys(k.speciales).length+' jour(s) à horaire différent.</p><p>'+r.creer.length+' période(s) à créer, '+r.desactiver.length+' à désactiver, '+r.gardees.length+' identique(s).</p>'+(r.dossiers?'<p class="erreur">'+r.dossiers+' dossier(s) ou affectation(s) utilisent une ancienne période : remplacement impossible.</p>':'')+
+      '<details open><summary>À créer</summary><ul>'+r.creer.map(li).join('')+'</ul></details><details><summary>À désactiver</summary><ul>'+r.desactiver.map(li).join('')+'</ul></details>';},120000);};
+$('valider766').onclick=function(){if(!APERCU766)return;var q=Object.assign({confirmation:'REMPLACER'},APERCU766);
+  occupe(this,'Remplacement…','EUC_DEV766_remplacer',q,function(r){perimer766();HL=null;LIGNE_DEMANDEE=q.ligne;charger(D.annee.code,function(){message('<span class="ok">Calendrier remplacé</span> : '+r.creees+' période(s) créée(s), '+r.desactivees+' désactivée(s), '+r.gardees+' identique(s) ; '+hfmt(r.total)+' h de cours.');});},180000);};
 /* Impression du calendrier (A4 paysage, 1085 × 756 px utiles) : toute la largeur, et les lignes des jours grandissent
  * pour remplir la hauteur de la feuille (le décompte des profs passe au verso). */
 $('imprimerCalendrier').onclick=function(){remettreEcran();$('stylePage').textContent='@page{size:A4 landscape;margin:5mm}';var c=document.querySelector('.a32');
