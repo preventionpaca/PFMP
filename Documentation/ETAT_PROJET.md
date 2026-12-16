@@ -6,7 +6,8 @@
 - Calendrier d'une formation en alternance ou continue : bloc « Remplacer le calendrier de cette formation ». On colle les jours de cours par plages (« = 8 h » pour un horaire différent) ; les autres jours ouvrés passent en entreprise. Aperçu obligatoire en lecture seule, puis écriture limitée à cette formation : nouvelles périodes créées dans Planning_Periodes (COURS et ENT.), anciennes désactivées, jamais supprimées ; version du générateur, dates et heures mises à jour. Refus si un dossier ou une affectation utilise une ancienne période, ou si les données ont changé depuis l'aperçu.
 - Heures saisissables jusqu'à trois mois après la fin de l'année scolaire, comme les périodes.
 - Un calendrier donné en périodes COURS ignore les samedis de rattrapage généraux. Le cadre vide au-dessus du calendrier imprimé est retiré.
-- Tests : `tests/run-dev766-tests.js` (6). Le remplacement réel du TSEC est une action distincte, à faire sur le vert après publication.
+- Tests : `tests/run-dev766-tests.js` (6). TSEC 2026-2027 remplacé en réel le 16 décembre 2026 (@1346, autorisation explicite) : 16 périodes créées, 43 désactivées, 1 identique ; relecture : 17 périodes, 76 jours, 539 h.
+- Impression : plus de page blanche au verso quand la formation n'a pas de décompte par formateur.
 
 ## Mise à jour du 15 décembre 2026 — DEV764 : liste de prospection des entreprises (Book, administration)
 

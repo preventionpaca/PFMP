@@ -585,7 +585,7 @@ $('autreFormation').onchange=function(){var c=this.value;if(c&&c!==LIGNE_COURANT
 var AFF_INTERV=memLire('dev610_intervenants')!=='0';
 $('cIntervenants').onchange=function(){AFF_INTERV=this.checked;memEcrire('dev610_intervenants',AFF_INTERV?'1':'0');if(LIGNE_COURANTE)rendreCalendrier(LIGNE_COURANTE,true);};
 function rendreRecap(l,B){var comps=Object.keys(B.complementaires);B.formateurs.forEach(function(f){Object.keys(f.complementaires).forEach(function(c){if(comps.indexOf(c)<0)comps.push(c);});});
-  if(!HREG.formateurs){$('recapFormateurs').innerHTML='';return;}
+  if(!HREG.formateurs){$('recapFormateurs').innerHTML='';$('recapFormateurs').classList.add('noprint');return;}
   $('recapFormateurs').classList.toggle('noprint',!AFF_INTERV);
   var sf=B.sansFormateur,sfComp=Object.keys(sf.complementaires).some(function(c){return sf.complementaires[c]>0;});
   var lignesR=B.formateurs.map(function(f){return '<tr><td><b>'+esc(f.initiales)+'</b></td><td>'+hfmt(f.formation)+' h</td>'+comps.map(function(c){return '<td>'+hfmt(f.complementaires[c]||0)+' h</td>';}).join('')+'<td><b>'+hfmt(f.total)+' h</b></td></tr>';}).join('');
