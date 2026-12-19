@@ -6,6 +6,7 @@
 - Les conventions ne sont jamais réécrites : les coordonnées saisies sont enregistrées dans `EUC_ENTREPRISES_CONTACTS_CORRECTIONS` (colonnes `Telephone_corrige` et `Courriel_corrige`, créées automatiquement au premier enregistrement) et remplacent l'affichage dans le Book, le répertoire des contacts et l'enrichissement de prospection. Une case vidée rend les coordonnées des conventions ; un champ non modifié n'est pas transmis.
 - Téléphones normalisés (« 06 12 34 56 78 », +33 converti), courriels en minuscules, saisies non reconnues refusées avec un message.
 - Tests : `tests/run-dev768-tests.js` (6, données fictives).
+- Publié sur le vert @1350 (52/52 routes valides, suite complète : 1 709 tests). Contrôle à l'écran : la fiche d'une entreprise affiche « Corriger le contact », la fenêtre s'ouvre avec nom, téléphone et courriel préremplis, fermée sans enregistrer. Aucun enregistrement réel effectué : le premier sera celui de l'administrateur.
 
 ## Mise à jour du 19 décembre 2026 — DEV767 : enrichir un fichier Excel pour la prospection (Book, administration)
 
