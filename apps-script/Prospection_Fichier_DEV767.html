@@ -1,0 +1,184 @@
+<style id="prospection767Css">
+#prospection767Dlg [hidden]{display:none!important}
+#prospection767Dlg{width:min(1180px,96vw)}#prospection767Dlg td{vertical-align:top;overflow-wrap:anywhere}#prospection767Dlg .directory-table{min-width:0;font-size:13px}
+#prospection767Zone{border:2px dashed var(--line);border-radius:10px;padding:22px;text-align:center;cursor:pointer;background:#fbfdfc}#prospection767Zone.survol{background:#e8f3ed;border-color:var(--g)}
+#prospection767Reglages{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:12px 0}#prospection767Reglages label{font-weight:700;font-size:13px}#prospection767Reglages select{display:block;min-width:240px}
+#prospection767Status.err{color:var(--danger);font-weight:700}#prospection767Status.ok{color:var(--g);font-weight:700}
+#prospection767Tuiles{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}#prospection767Tuiles div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff}#prospection767Tuiles b{display:block;font-size:20px}
+.barre767{height:8px;background:#e4ebe7;border-radius:6px;overflow:hidden;margin:6px 0}.barre767 i{display:block;height:100%;width:0;background:var(--g);transition:width .3s}
+</style>
+<dialog id="prospection767Dlg"><div class="dialog-head"><div><h2>Enrichir un fichier Excel — prospection</h2><div class="muted">Déposez un fichier .xlsx ou .xlsm qui contient une colonne « SIRET ». Une copie du fichier est produite avec un onglet « Prospection » ajouté : une ligne par SIRET, adresse de l’annuaire data.gouv, téléphone et courriel repris de la base PFMP (responsable, à défaut tuteur), lien de recherche internet quand la base n’a rien. Le fichier d’origine n’est pas modifié ; rien n’est écrit dans la base.</div></div><button id="prospection767Close" class="close" type="button">Fermer</button></div>
+<div class="dialog-body">
+<div id="prospection767Zone" tabindex="0" role="button" aria-label="Choisir le fichier Excel">Glissez ici le fichier Excel (.xlsx ou .xlsm), ou cliquez pour le choisir.</div>
+<input type="file" id="prospection767Fichier" accept=".xlsx,.xlsm" hidden>
+<div id="prospection767Reglages" hidden><label>Feuille<select id="prospection767Feuille"></select></label><label>Colonne du nom<select id="prospection767Colonne"></select></label>
+<button id="prospection767Lancer" type="button" disabled>Préparer l’onglet Prospection</button><button id="prospection767Telecharger" type="button" class="secondary" hidden>Télécharger le fichier enrichi</button></div>
+<div id="prospection767Status" class="status"></div>
+<div id="prospection767Suivi" hidden><div class="barre767"><i id="prospection767Barre"></i></div><div id="prospection767Tuiles"></div>
+<div class="directory-scroll" style="max-height:52vh;overflow:auto"><table class="directory-table"><thead><tr><th>Nom</th><th>SIRET</th><th>Adresse</th><th>CP</th><th>Ville</th><th>État</th><th>Téléphone</th><th>Courriel</th><th>Contact</th><th>Source</th></tr></thead><tbody id="prospection767Rows"></tbody></table></div></div>
+</div></dialog>
+<script id="EUC_DEV767_ProspectionFichier">
+/* DEV767 : enrichir un fichier Excel (commandes, tiers) pour la prospection — administration du Book.
+ * Lecture et écriture du classeur dans le navigateur : seule une feuille « Prospection » est ajoutée (macros, feuilles et styles
+ * existants recopiés octet pour octet). Adresse : annuaire data.gouv. Téléphone, courriel, contact : base PFMP (EUC_DEV538_bookData,
+ * lecture seule, toutes années), coordonnées de l'entreprise d'abord puis responsable, à défaut tuteur. Aucune écriture serveur. */
+(function(){'use strict';
+var W=typeof window!=='undefined'?window:{};
+function t(v){return v==null?'':String(v).trim()}
+/* ---------- ZIP ---------- */
+var TABLE=(function(){var x=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;x[n]=c>>>0}return x})();
+function crc32(u){var c=0xFFFFFFFF;for(var i=0;i<u.length;i++)c=TABLE[(c^u[i])&0xFF]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function flux(u,T){return new Response(new Blob([u]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer().then(function(b){return new Uint8Array(b)})}
+function lireZip(buf){var u=new Uint8Array(buf),dv=new DataView(u.buffer,u.byteOffset,u.byteLength),fin=-1;
+  for(var i=u.length-22;i>=Math.max(0,u.length-65557);i--)if(dv.getUint32(i,true)===0x06054b50){fin=i;break}
+  if(fin<0)throw new Error('Ce fichier n’est pas un classeur Excel récent (.xlsx ou .xlsm).');
+  var nb=dv.getUint16(fin+10,true),p=dv.getUint32(fin+16,true),l=[];
+  for(var e=0;e<nb;e++){if(dv.getUint32(p,true)!==0x02014b50)throw new Error('Classeur endommagé.');
+    var ln=dv.getUint16(p+28,true),lx=dv.getUint16(p+30,true),lc=dv.getUint16(p+32,true),loc=dv.getUint32(p+42,true),taille=dv.getUint32(p+20,true),no=u.subarray(p+46,p+46+ln);
+    var deb=loc+30+dv.getUint16(loc+26,true)+dv.getUint16(loc+28,true);
+    l.push({nom:new TextDecoder().decode(no),nomOctets:no,flags:dv.getUint16(p+8,true)&0x0800,methode:dv.getUint16(p+10,true),heure:dv.getUint16(p+12,true),date:dv.getUint16(p+14,true),crc:dv.getUint32(p+16,true),brut:u.subarray(deb,deb+taille),taille:dv.getUint32(p+24,true)});
+    p+=46+ln+lx+lc}
+  return l}
+function contenu(e){if(e.methode===0)return Promise.resolve(e.brut);if(e.methode===8)return flux(e.brut,DecompressionStream);return Promise.reject(new Error('Compression non prise en charge : '+e.nom))}
+/* Réécrit l'archive : entrées inchangées recopiées telles quelles, remplacées ou ajoutées recompressées. */
+async function ecrireZip(entrees,remplacements,ajouts){var tout=entrees.slice(),m=[],cen=[],dec=0,enc=new TextEncoder(),d0=entrees[0]||{heure:0,date:33},rempl=Object.assign({},remplacements);
+  (ajouts||[]).forEach(function(a){var no=enc.encode(a.nom);tout.push({nom:a.nom,nomOctets:no,flags:0,methode:8,heure:d0.heure,date:d0.date});rempl[a.nom]=a.octets});
+  for(var i=0;i<tout.length;i++){var e=tout[i],r=rempl[e.nom],me=e.methode,crc=e.crc,brut=e.brut,taille=e.taille;
+    if(r){me=8;crc=crc32(r);brut=await flux(r,CompressionStream);taille=r.length}
+    var h=new Uint8Array(30+e.nomOctets.length),dh=new DataView(h.buffer);dh.setUint32(0,0x04034b50,true);dh.setUint16(4,20,true);dh.setUint16(6,e.flags,true);dh.setUint16(8,me,true);dh.setUint16(10,e.heure,true);dh.setUint16(12,e.date,true);dh.setUint32(14,crc,true);dh.setUint32(18,brut.length,true);dh.setUint32(22,taille,true);dh.setUint16(26,e.nomOctets.length,true);h.set(e.nomOctets,30);
+    var c=new Uint8Array(46+e.nomOctets.length),dc=new DataView(c.buffer);dc.setUint32(0,0x02014b50,true);dc.setUint16(4,20,true);dc.setUint16(6,20,true);dc.setUint16(8,e.flags,true);dc.setUint16(10,me,true);dc.setUint16(12,e.heure,true);dc.setUint16(14,e.date,true);dc.setUint32(16,crc,true);dc.setUint32(20,brut.length,true);dc.setUint32(24,taille,true);dc.setUint16(28,e.nomOctets.length,true);dc.setUint32(42,dec,true);c.set(e.nomOctets,46);
+    m.push(h,brut);cen.push(c);dec+=h.length+brut.length}
+  var tc=cen.reduce(function(s,c){return s+c.length},0),f=new Uint8Array(22),df=new DataView(f.buffer);df.setUint32(0,0x06054b50,true);df.setUint16(8,tout.length,true);df.setUint16(10,tout.length,true);df.setUint32(12,tc,true);df.setUint32(16,dec,true);
+  return new Blob(m.concat(cen,[f]))}
+/* ---------- XML et classeur ---------- */
+var ENT={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"};
+function texteXml(s){return String(s).replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi,function(m,c){if(c[0]==='#')return String.fromCodePoint(/^#x/i.test(c)?parseInt(c.slice(2),16):parseInt(c.slice(1),10));return ENT[c]!=null?ENT[c]:m})}
+function echapper(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')}
+function textesT(x){var o='',m,re=/<(?:\w+:)?t(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?t>|<(?:\w+:)?rPh\b[\s\S]*?<\/(?:\w+:)?rPh>/g;while((m=re.exec(x)))if(m[1]!=null)o+=m[1];return texteXml(o)}
+function attr(tag,nom){var m=new RegExp('\\s'+nom+'="([^"]*)"').exec(tag);return m?m[1]:null}
+function colNum(l){var n=0;for(var i=0;i<l.length;i++)n=n*26+l.charCodeAt(i)-64;return n}
+function colLettres(n){var s='';while(n>0){var r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}return s}
+function chemin(base,cible){if(cible[0]==='/')return cible.slice(1);var p=base.split('/');p.pop();cible.split('/').forEach(function(x){if(x==='..')p.pop();else if(x!=='.')p.push(x)});return p.join('/')}
+async function ouvrir(buf){var entrees=lireZip(buf),par={};entrees.forEach(function(e){par[e.nom]=e});
+  var lire=async function(n){var e=par[n];return e?new TextDecoder().decode(await contenu(e)):null};
+  var wb=await lire('xl/workbook.xml'),rels=await lire('xl/_rels/workbook.xml.rels');if(!wb||!rels)throw new Error('Ce fichier ne ressemble pas à un classeur Excel.');
+  var cib={},m,re=/<Relationship\b[^>]*>/g;while((m=re.exec(rels)))cib[attr(m[0],'Id')]=attr(m[0],'Target');
+  var feuilles=[];re=/<sheet\b[^>]*>/g;while((m=re.exec(wb))){var id=attr(m[0],'r:id'),st=attr(m[0],'state');if(cib[id])feuilles.push({nom:texteXml(attr(m[0],'name')),chemin:chemin('xl/workbook.xml',cib[id]),cachee:!!st&&st!=='visible'})}
+  var ss=await lire('xl/sharedStrings.xml'),part=[];if(ss){re=/<si\b[^>]*>([\s\S]*?)<\/si>|<si\s*\/>/g;while((m=re.exec(ss)))part.push(m[1]?textesT(m[1]):'')}
+  return{entrees:entrees,par:par,lire:lire,feuilles:feuilles,partages:part,wb:wb,rels:rels}}
+async function lireFeuille(cl,f){var xml=await cl.lire(f.chemin),lignes=[],m,re=/<row\b[^>]*?(?:\/>|>([\s\S]*?)<\/row>)/g;
+  while((m=re.exec(xml))){var tete=/<row\b[^>]*?\/?>/.exec(m[0])[0],cel={},mc,rc=/<c\b[^>]*?(?:\/>|>([\s\S]*?)<\/c>)/g;
+    while((mc=rc.exec(m[1]||''))){var tc=/<c\b[^>]*?\/?>/.exec(mc[0])[0],ref=attr(tc,'r'),le=/^[A-Z]+/.exec(ref)[0],ty=attr(tc,'t'),inn=mc[1]||'',v=/<v>([\s\S]*?)<\/v>/.exec(inn);
+      cel[le]=ty==='s'?(v?cl.partages[+v[1]]||'':''):ty==='inlineStr'?textesT(inn):(v?texteXml(v[1]):'')}
+    lignes.push({num:+attr(tete,'r'),cellules:cel})}
+  return{lignes:lignes}}
+function norme(s){return t(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').toLowerCase()}
+var NOMS=['libelle tiers de paiement','nom / raison sociale','nom/raison sociale','raison sociale','nom complet'];
+function enTete(f){for(var i=0;i<Math.min(f.lignes.length,30);i++){var L=f.lignes[i],s=null,cols=[];
+    Object.keys(L.cellules).forEach(function(c){var x=t(L.cellules[c]);if(!x)return;cols.push({col:c,titre:x});if(norme(x)==='siret'&&!s)s=c});
+    if(s){cols.sort(function(a,b){return colNum(a.col)-colNum(b.col)});var nom=null;NOMS.some(function(n){var x=cols.find(function(c){return norme(c.titre)===n});if(x)nom=x.col;return!!x});return{ligne:L.num,index:i,colSiret:s,colNom:nom,colonnes:cols}}}
+  return null}
+function feuilleParDefaut(fs){var v=fs.filter(function(f){return!f.cachee});return v.find(function(f){return norme(f.nom)==='lignes de commandes'})||(v.length===1?v[0]:null)}
+function luhn(s){var x=0;for(var i=0;i<s.length;i++){var d=+s[s.length-1-i];if(i%2){d*=2;if(d>9)d-=9}x+=d}return x%10===0}
+function siretValide(s){if(!/^\d{14}$/.test(s))return false;if(s.slice(0,9)==='356000000')return s.split('').reduce(function(a,d){return a+ +d},0)%5===0;return luhn(s)}
+function chiffres(v){var s=t(v);if(/^\d+(\.\d+)?E\+\d+$/i.test(s)){var n=Number(s);if(isFinite(n))s=n.toFixed(0)}s=s.replace(/\D/g,'');if(s.length===13&&siretValide('0'+s))s='0'+s;return s}
+/* SIRET distincts du fichier (premier nom rencontré). */
+function siretsDuFichier(f,et){var vus={},l=[];f.lignes.slice(et.index+1).forEach(function(L){var s=chiffres(L.cellules[et.colSiret]);if(!/^\d{14}$/.test(s)||vus[s])return;vus[s]=1;l.push({siret:s,nom:et.colNom?t(L.cellules[et.colNom]):''})});return l}
+/* ---------- Annuaire et base ---------- */
+var API='https://recherche-entreprises.api.gouv.fr/search?q=';
+function annuaire(siret,json){var u=((json&&json.results)||[]).find(function(x){return x.siren===siret.slice(0,9)});if(!u)return{trouve:false};
+  var e=(u.matching_etablissements||[]).find(function(x){return x.siret===siret})||(u.siege&&u.siege.siret===siret?u.siege:null)||{};
+  var etat=u.etat_administratif==='C'?'Entreprise fermée':e.etat_administratif==='F'?'Établissement fermé':e.siret?'Active':'À vérifier';
+  var cp=t(e.code_postal),ville=t(e.libelle_commune),adr=t(e.adresse);
+  if(adr&&cp){var i=adr.indexOf(cp);if(i>0)adr=t(adr.slice(0,i))}
+  return{trouve:true,adresse:adr,cp:cp,ville:ville,etat:etat,nomAnnuaire:/NON-DIFFUSIBLE/i.test(u.nom_complet||'')?'':t(u.nom_complet)}}
+async function interroger(siret,fetchFn,attendre){for(var k=0;k<6;k++){try{var r=await fetchFn(API+siret);if(r.status===200)return annuaire(siret,await r.json());if(r.status===429||r.status>=500){await attendre(1500*(k+1));continue}return{trouve:false,erreur:'HTTP '+r.status}}catch(e){await attendre(1500*(k+1))}}return{trouve:false,erreur:'annuaire injoignable'}}
+/* Index de la base PFMP (réponse du Book, toutes années) : par SIRET, à défaut par SIREN. */
+function indexBase(entreprises){var parSiret={},parSiren={};(entreprises||[]).forEach(function(c){var s=t(c&&c.siret).replace(/\D/g,'');if(s.length!==14)return;if(!parSiret[s])parSiret[s]=c;var n=s.slice(0,9);if(!parSiren[n])parSiren[n]=c});return{parSiret:parSiret,parSiren:parSiren}}
+function contactBase(ix,siret){var c=ix.parSiret[siret],src='Base PFMP';if(!c){c=ix.parSiren[siret.slice(0,9)];src='Base PFMP (autre établissement)'}if(!c)return null;
+  var k=typeof W.EUC764_contact==='function'?W.EUC764_contact(c):{role:'',nom:'',tel:'',mail:''};if(!k.tel&&!k.mail&&!k.nom)return null;
+  return{telephone:k.tel,courriel:k.mail,contact:k.nom,role:k.role,source:src,adresseBase:t(c.adresse)}}
+function lienRecherche(nom,ville){return'https://www.google.com/search?q='+encodeURIComponent([nom,ville,'téléphone'].filter(Boolean).join(' '))}
+/* Ligne de l'onglet Prospection (calcul pur). */
+function ligne(x,a,b){a=a||{};var nom=x.nom||a.nomAnnuaire||'';var dec=!a.adresse&&b&&b.adresseBase&&typeof W.EUC764_decouper==='function'?W.EUC764_decouper(b.adresseBase,''):null;
+  var o={nom:nom,siret:x.siret,adresse:a.adresse||(dec?dec.rue:''),cp:a.cp||(dec?dec.cp:''),ville:a.ville||(dec?dec.ville:''),etat:a.trouve?a.etat:a.erreur?'Non vérifié ('+a.erreur+')':'Introuvable (voir l’INPI)',
+    telephone:b?b.telephone:'',courriel:b?b.courriel:'',contact:b?b.contact:'',role:b?b.role:'',source:b&&(b.telephone||b.courriel)?b.source:'À chercher sur internet'};
+  o.recherche=o.telephone&&o.courriel?'':lienRecherche(nom,o.ville);return o}
+/* ---------- Onglet ajouté ---------- */
+var ENTETES=['Nom','SIRET','Adresse','Code postal','Ville','État','Téléphone','Courriel','Contact','Rôle','Source','Recherche internet'];
+function cellule(ref,v,s){return'<c r="'+ref+'"'+(s?' s="'+s+'"':'')+' t="inlineStr"><is><t xml:space="preserve">'+echapper(v)+'</t></is></c>'}
+function feuilleXml(lignes,styleGras){var r=['<row r="1">'+ENTETES.map(function(h,i){return cellule(colLettres(i+1)+'1',h,styleGras)}).join('')+'</row>'];
+  lignes.forEach(function(o,i){var n=i+2,v=[o.nom,o.siret,o.adresse,o.cp,o.ville,o.etat,o.telephone,o.courriel,o.contact,o.role,o.source],x='';
+    v.forEach(function(val,j){if(t(val))x+=cellule(colLettres(j+1)+n,val)});
+    if(o.recherche)x+='<c r="L'+n+'" t="str"><f>'+echapper('HYPERLINK("'+o.recherche.replace(/"/g,'""')+'","Rechercher")')+'</f><v>Rechercher</v></c>';
+    r.push('<row r="'+n+'">'+x+'</row>')});
+  var larg=[34,16,38,11,22,20,16,32,26,12,28,14].map(function(w,i){return'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'}).join('');
+  return'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+    '<dimension ref="A1:L'+(lignes.length+1)+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>'+larg+'</cols><sheetData>'+r.join('')+'</sheetData></worksheet>'}
+function stylesGras(xml){var fo=/<fonts\b[^>]*>([\s\S]*?)<\/fonts>/.exec(xml),cx=/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(xml);if(!fo||!cx)return{xml:xml,index:null};
+  var nf=(fo[1].match(/<font\b[^>]*?(?:\/>|>[\s\S]*?<\/font>)/g)||[]).length,nx=(cx[1].match(/<xf\b[^>]*?(?:\/>|>[\s\S]*?<\/xf>)/g)||[]).length;
+  xml=xml.replace(/<fonts\b[^>]*>([\s\S]*?)<\/fonts>/,function(a,i){return'<fonts count="'+(nf+1)+'">'+i+'<font><b/><sz val="11"/></font></fonts>'});
+  xml=xml.replace(/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/,function(a,i){return'<cellXfs count="'+(nx+1)+'">'+i+'<xf numFmtId="0" fontId="'+nf+'" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>'});
+  return{xml:xml,index:String(nx)}}
+async function ajouterFeuille(cl,lignes,nomVoulu){var enc=new TextEncoder(),noms=cl.feuilles.map(function(f){return f.nom.toLowerCase()}),nom=nomVoulu,k=2;while(noms.indexOf(nom.toLowerCase())>=0)nom=nomVoulu+' '+(k++);
+  var n=1;while(cl.par['xl/worksheets/sheet'+n+'.xml'])n++;var part='xl/worksheets/sheet'+n+'.xml';
+  var ids={},m,re=/\sId="([^"]+)"/g;while((m=re.exec(cl.rels)))ids[m[1]]=1;var rid='rIdP767',j=2;while(ids[rid])rid='rIdP767_'+(j++);
+  var maxId=0;re=/<sheet\b[^>]*\ssheetId="(\d+)"/g;while((m=re.exec(cl.wb)))maxId=Math.max(maxId,+m[1]);
+  var wb=cl.wb.replace(/<\/sheets>/,'<sheet name="'+echapper(nom)+'" sheetId="'+(maxId+1)+'" r:id="'+rid+'"/></sheets>');
+  if(!/xmlns:r=/.test(wb.slice(0,wb.indexOf('<sheets'))))throw new Error('Classeur inattendu (espace de noms r absent).');
+  var rels=cl.rels.replace(/<\/Relationships>/,'<Relationship Id="'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+n+'.xml"/></Relationships>');
+  var ct=await cl.lire('[Content_Types].xml');ct=ct.replace(/<\/Types>/,'<Override PartName="/'+part+'" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>');
+  var st=await cl.lire('xl/styles.xml'),g=st?stylesGras(st):{xml:null,index:null},rem={'xl/workbook.xml':enc.encode(wb),'xl/_rels/workbook.xml.rels':enc.encode(rels),'[Content_Types].xml':enc.encode(ct)};
+  if(g.xml)rem['xl/styles.xml']=enc.encode(g.xml);
+  return{blob:await ecrireZip(cl.entrees,rem,[{nom:part,octets:enc.encode(feuilleXml(lignes,g.index))}]),nom:nom}}
+W.EUC767={ouvrir:ouvrir,lireFeuille:lireFeuille,enTete:enTete,feuilleParDefaut:feuilleParDefaut,chiffres:chiffres,siretValide:siretValide,siretsDuFichier:siretsDuFichier,annuaire:annuaire,indexBase:indexBase,contactBase:contactBase,ligne:ligne,ajouterFeuille:ajouterFeuille,ecrireZip:ecrireZip,feuilleXml:feuilleXml};
+if(typeof document==='undefined'||!document.getElementById('prospection767'))return;
+/* ---------- Écran ---------- */
+var $=function(id){return document.getElementById(id)},E={cl:null,f:null,et:null,fichier:null,blob:null,lignes:[],enCours:false};
+function esc(v){return t(v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function statut(x,k){$('prospection767Status').className='status'+(k?' '+k:'');$('prospection767Status').textContent=x}
+function occupe(b,on,lib){if(!b.dataset.label)b.dataset.label=b.textContent;b.disabled=!!on;b.innerHTML=on?'<span class="spin"></span>'+esc(lib):esc(b.dataset.label)}
+function attendre(ms){return new Promise(function(r){setTimeout(r,ms)})}
+async function charger(fi){if(E.enCours)return;E.blob=null;$('prospection767Telecharger').hidden=true;$('prospection767Suivi').hidden=true;$('prospection767Lancer').disabled=true;
+  if(!/\.(xlsx|xlsm)$/i.test(fi.name)){statut('Choisissez un fichier .xlsx ou .xlsm.','err');return}
+  statut('Lecture de « '+fi.name+' »…');
+  try{E.fichier=fi;E.cl=await ouvrir(await fi.arrayBuffer());var s=$('prospection767Feuille');s.innerHTML='';E.cl.feuilles.forEach(function(f,i){if(!f.cachee)s.insertAdjacentHTML('beforeend','<option value="'+i+'">'+esc(f.nom)+'</option>')});
+    var d=feuilleParDefaut(E.cl.feuilles);if(d)s.value=E.cl.feuilles.indexOf(d);$('prospection767Reglages').hidden=false;$('prospection767Zone').textContent=fi.name+' — glissez un autre fichier pour changer.';await feuille()}
+  catch(e){statut(e&&e.message||String(e),'err')}}
+async function feuille(){$('prospection767Lancer').disabled=true;$('prospection767Colonne').innerHTML='';
+  try{E.f=await lireFeuille(E.cl,E.cl.feuilles[+$('prospection767Feuille').value]);E.et=enTete(E.f);
+    if(!E.et){statut('Aucune colonne « SIRET » dans cette feuille.','err');return}
+    var s=$('prospection767Colonne');E.et.colonnes.forEach(function(c){if(c.col!==E.et.colSiret)s.insertAdjacentHTML('beforeend','<option value="'+c.col+'">'+esc(c.col+' — '+c.titre)+'</option>')});
+    if(E.et.colNom)s.value=E.et.colNom;else s.insertAdjacentHTML('afterbegin','<option value="" selected>— choisir —</option>');colonne()}
+  catch(e){statut(e&&e.message||String(e),'err')}}
+function colonne(){E.et.colNom=$('prospection767Colonne').value||null;var n=siretsDuFichier(E.f,E.et).length;
+  statut(E.et.colNom?n+' SIRET différents (colonne '+E.et.colSiret+'). Durée estimée : environ '+Math.max(1,Math.round(n/6/60))+' min.':'Choisissez la colonne du nom.');$('prospection767Lancer').disabled=!E.et.colNom||!n}
+function tuiles(l,faits,total){$('prospection767Barre').style.width=(total?Math.round(faits*100/total):100)+'%';var c=function(f){return l.filter(f).length};
+  $('prospection767Tuiles').innerHTML=[['SIRET traités',faits+' / '+total],['Adresse trouvée',c(function(o){return o.adresse})],['Téléphone ou courriel (base PFMP)',c(function(o){return o.telephone||o.courriel})],['À chercher sur internet',c(function(o){return o.source==='À chercher sur internet'})],['Entreprises ou établissements fermés',c(function(o){return/ferm/i.test(o.etat)})]].map(function(x){return'<div><b>'+esc(x[1])+'</b>'+esc(x[0])+'</div>'}).join('');
+  $('prospection767Rows').innerHTML=l.slice(0,400).map(function(o){return'<tr><td>'+esc(o.nom)+'</td><td>'+esc(o.siret)+'</td><td>'+esc(o.adresse)+'</td><td>'+esc(o.cp)+'</td><td>'+esc(o.ville)+'</td><td>'+esc(o.etat)+'</td><td>'+esc(o.telephone)+'</td><td>'+esc(o.courriel)+'</td><td>'+esc([o.contact,o.role].filter(Boolean).join(' — '))+'</td><td>'+(o.recherche?'<a href="'+esc(o.recherche)+'" target="_blank" rel="noopener">'+esc(o.source)+'</a>':esc(o.source))+'</td></tr>'}).join('')}
+function base(){return new Promise(function(ok,ko){var q={annee:'ALL',fenetre:0,mode:'ADMIN',tri:'',page:1,pageSize:'ALL'},fini=false,tm=setTimeout(function(){if(!fini){fini=true;ko(new Error('la base PFMP n’a pas répondu à temps'))}},150000);
+  google.script.run.withSuccessHandler(function(r){if(fini)return;fini=true;clearTimeout(tm);ok(r&&r.entreprises||[])}).withFailureHandler(function(e){if(fini)return;fini=true;clearTimeout(tm);ko(e)}).EUC_DEV538_bookData(q)})}
+async function lancer(){var b=$('prospection767Lancer');if(E.enCours||b.disabled)return;E.enCours=true;E.blob=null;occupe(b,true,'Préparation…');$('prospection767Telecharger').hidden=true;
+  var debut=Date.now(),limite=setTimeout(function(){E.stop=true},20*60000);E.stop=false;
+  try{var liste=siretsDuFichier(E.f,E.et),total=liste.length,faits=0,res={};statut('Lecture de la base PFMP (toutes années)…');
+    var ix=indexBase(await base());$('prospection767Suivi').hidden=false;statut('Recherche des adresses dans l’annuaire…');
+    var file=liste.slice(),lignes=[];E.lignes=lignes;
+    async function ouvrier(){while(file.length&&!E.stop){var x=file.shift(),t0=Date.now();res[x.siret]=await interroger(x.siret,fetch,attendre);faits++;lignes.push(ligne(x,res[x.siret],contactBase(ix,x.siret)));tuiles(lignes,faits,total);var r=330-(Date.now()-t0);if(r>0)await attendre(r)}}
+    await Promise.all([ouvrier(),ouvrier()]);
+    if(E.stop)throw new Error('délai dépassé (20 min) : relancez, éventuellement sur un fichier plus court');
+    lignes.sort(function(a,b){return a.nom.localeCompare(b.nom,'fr')});tuiles(lignes,faits,total);
+    var r=await ajouterFeuille(E.cl,lignes,'Prospection');E.blob=r.blob;$('prospection767Telecharger').hidden=false;
+    statut('Terminé en '+Math.round((Date.now()-debut)/1000)+' s : onglet « '+r.nom+' » ajouté ('+lignes.length+' lignes). Téléchargez le fichier enrichi.','ok')}
+  catch(e){statut('Erreur : '+(e&&e.message||e),'err')}
+  finally{clearTimeout(limite);E.enCours=false;occupe(b,false)}}
+function telecharger(){if(!E.blob)return;var ext=/\.xlsm$/i.test(E.fichier.name)?'.xlsm':'.xlsx',a=document.createElement('a');a.href=URL.createObjectURL(E.blob);a.download=E.fichier.name.replace(/\.xls[xm]$/i,'')+' - prospection '+new Date().toISOString().slice(0,10)+ext;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
+var zone=$('prospection767Zone'),inp=$('prospection767Fichier');
+zone.onclick=function(){if(!E.enCours)inp.click()};zone.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&!E.enCours){e.preventDefault();inp.click()}};
+inp.onchange=function(){if(inp.files[0])charger(inp.files[0]);inp.value=''};
+['dragenter','dragover'].forEach(function(x){zone.addEventListener(x,function(e){e.preventDefault();zone.classList.add('survol')})});
+['dragleave','drop'].forEach(function(x){zone.addEventListener(x,function(e){e.preventDefault();zone.classList.remove('survol')})});
+zone.addEventListener('drop',function(e){var f=e.dataTransfer.files[0];if(f)charger(f)});
+$('prospection767Feuille').onchange=feuille;$('prospection767Colonne').onchange=colonne;$('prospection767Lancer').onclick=lancer;$('prospection767Telecharger').onclick=telecharger;
+$('prospection767').onclick=function(){$('prospection767Dlg').showModal()};$('prospection767Close').onclick=function(){if(!E.enCours)$('prospection767Dlg').close()};
+})();
+</script>

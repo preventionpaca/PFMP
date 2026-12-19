@@ -1,5 +1,13 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 19 décembre 2026 — DEV767 : enrichir un fichier Excel pour la prospection (Book, administration)
+
+- Book des entreprises, administration : bouton « Enrichir un fichier Excel » (`Prospection_Fichier_DEV767.html`, inclus en fin de page). On dépose un classeur .xlsx ou .xlsm ayant une colonne « SIRET » (feuille « Lignes de commandes » choisie d'office, colonne du nom reconnue — « Libellé tiers de paiement », « Nom / Raison sociale » — ou choisie dans une liste).
+- Une copie du classeur est produite avec un onglet « Prospection » ajouté : une ligne par SIRET distinct — nom, SIRET, adresse, code postal, ville et état (annuaire data.gouv, appelé depuis le navigateur), téléphone, courriel, contact et rôle (base PFMP : `EUC_DEV538_bookData`, toutes années, lecture seule ; même SIRET, sinon même SIREN ; responsable le plus récent joignable puis tuteur, règle DEV764 `EUC764_contact`), source, lien « Rechercher » (formule HYPERLINK) quand téléphone ou courriel manque. Pas de recherche internet automatique (aucune source gratuite fiable).
+- Classeur réécrit dans le navigateur : seules `[Content_Types].xml`, `xl/workbook.xml`, ses relations et `xl/styles.xml` (police grasse) changent ; feuilles, macros et graphiques recopiés octet pour octet. Fichier d'origine jamais modifié, aucune écriture serveur.
+- Bouton désactivé avec indicateur, état rétabli en succès, erreur et délai (150 s pour la base, 20 min en tout). Tests : `tests/run-dev767-tests.js` (7).
+- Outil séparé, hors dépôt : page locale « Vérif SIRET » (`/home/rudy/Verif-SIRET/`) pour l'agent comptable — entreprises fermées colorées dans le fichier, même moteur de lecture.
+
 ## Mise à jour du 16 décembre 2026 — DEV766 : remplacer le calendrier d'une seule formation
 
 - Besoin : le TSEC est raccourci (539 h, du 18/01/2027 au 17/09/2027). La publication complète toucherait toutes les classes.
