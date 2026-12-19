@@ -1,5 +1,12 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 19 décembre 2026 — DEV768 : corriger le téléphone et le courriel d'un contact (Book, administration)
+
+- Book des entreprises, administration : le bouton « Corriger le nom » devient « Corriger le contact ». La fenêtre propose le nom, le téléphone et le courriel du responsable ou du tuteur ; on peut corriger une valeur ou en ajouter une quand la convention n'en avait pas (plusieurs valeurs séparées par une virgule).
+- Les conventions ne sont jamais réécrites : les coordonnées saisies sont enregistrées dans `EUC_ENTREPRISES_CONTACTS_CORRECTIONS` (colonnes `Telephone_corrige` et `Courriel_corrige`, créées automatiquement au premier enregistrement) et remplacent l'affichage dans le Book, le répertoire des contacts et l'enrichissement de prospection. Une case vidée rend les coordonnées des conventions ; un champ non modifié n'est pas transmis.
+- Téléphones normalisés (« 06 12 34 56 78 », +33 converti), courriels en minuscules, saisies non reconnues refusées avec un message.
+- Tests : `tests/run-dev768-tests.js` (6, données fictives).
+
 ## Mise à jour du 19 décembre 2026 — DEV767 : enrichir un fichier Excel pour la prospection (Book, administration)
 
 - Book des entreprises, administration : bouton « Enrichir un fichier Excel » (`Prospection_Fichier_DEV767.html`, inclus en fin de page). On dépose un classeur .xlsx ou .xlsm ayant une colonne « SIRET » (feuille « Lignes de commandes » choisie d'office, colonne du nom reconnue — « Libellé tiers de paiement », « Nom / Raison sociale » — ou choisie dans une liste).

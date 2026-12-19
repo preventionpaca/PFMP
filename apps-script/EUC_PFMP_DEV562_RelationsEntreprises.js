@@ -25,7 +25,7 @@ function EUC_DEV562_ensureProfileTable_(){EUC_DEV562_ensureTable_(EUC_DEV562_PRO
   ['Cle_entreprise','Clé entreprise'],['SIRET','SIRET'],['Entreprise','Entreprise'],['Adresse','Adresse'],['Site_internet','Site internet'],['Logo_drive_file_id','Logo Drive'],['Logo_mime_type','Type MIME du logo'],['Logo_nom_fichier','Nom du logo'],['Logo_droit_diffusion','Droit de diffusion du logo','Bool'],['Actif','Actif','Bool'],['Updated_at','Date de modification','DateTime'],['Updated_by','Modifié par']
 ]);}
 function EUC_DEV562_ensureContactTable_(){EUC_DEV562_ensureTable_(EUC_DEV562_CONTACT_TABLE_,[
-  ['Cle_entreprise','Clé entreprise'],['SIRET','SIRET'],['Entreprise','Entreprise'],['Adresse','Adresse'],['Role_contact','Rôle du contact'],['Cle_contact_source','Clé du contact source'],['Nom_source','Nom saisi à l’origine'],['Nom_corrige','Nom corrigé'],['Actif','Actif','Bool'],['Archive','Ne fait plus partie de l’entreprise','Bool'],['Archive_le','Archivé le'],['Archive_par','Archivé par'],['Updated_at','Date de modification','DateTime'],['Updated_by','Modifié par']
+  ['Cle_entreprise','Clé entreprise'],['SIRET','SIRET'],['Entreprise','Entreprise'],['Adresse','Adresse'],['Role_contact','Rôle du contact'],['Cle_contact_source','Clé du contact source'],['Nom_source','Nom saisi à l’origine'],['Nom_corrige','Nom corrigé'],['Telephone_corrige','Téléphone corrigé'],['Courriel_corrige','Courriel corrigé'],['Actif','Actif','Bool'],['Archive','Ne fait plus partie de l’entreprise','Bool'],['Archive_le','Archivé le'],['Archive_par','Archivé par'],['Updated_at','Date de modification','DateTime'],['Updated_by','Modifié par']
 ]);}
 function EUC_DEV562_ensureRelationTable_(){EUC_DEV562_ensureTable_(EUC_DEV562_RELATION_TABLE_,[
   ['Action_uid','Identifiant de l’action'],['Cle_entreprise','Clé entreprise'],['SIRET','SIRET'],['Entreprise','Entreprise'],['Adresse','Adresse'],['Date_action','Date de l’action','Date'],['Categorie','Catégorie'],['Titre','Titre'],['Description','Description'],['Lieu','Lieu'],['Classes_diplomes','Classes ou diplômes'],['Lien_linkedin','Lien LinkedIn'],['Lien_instagram','Lien Instagram'],['Lien_site_lycee','Lien site du lycée'],['Lien_autre','Autre lien'],['Drive_folder_id','Dossier Drive'],['Visibilite','Visibilité'],['Statut','Statut'],['Actif','Actif','Bool'],['Created_at','Date de création','DateTime'],['Created_by','Créé par'],['Updated_at','Date de modification','DateTime'],['Updated_by','Modifié par']
@@ -59,12 +59,12 @@ function EUC_DEV562_contactRows_(){
 }
 function EUC_DEV562_applyContactCorrections_(company,contacts,role){
   var rows=EUC_DEV562_contactRows_().filter(function(r){var f=EUC_DEV538_fields_(r);return EUC_DEV562_matchCompany_(r,company)&&EUC_DEV538_t_(f.Role_contact).toUpperCase()===role;});
-  var displayed=(contacts||[]).map(function(c){var key=EUC_DEV562_contactKey_(c),match=rows.filter(function(r){return EUC_DEV538_t_(EUC_DEV538_fields_(r).Cle_contact_source)===key;}).sort(function(a,b){return EUC_DEV538_n_(b.id)-EUC_DEV538_n_(a.id);})[0],source=EUC_DEV538_t_(c.nom),corrected=match?EUC_DEV538_t_(EUC_DEV538_fields_(match).Nom_corrige):'';c.sourceNom=source;c.contactKey=key;c.nom=EUC_DEV562_prettyName_(corrected||source);c.nomCorrige=!!corrected;c.archive=!!(match&&EUC_DEV538_bool_(EUC_DEV538_fields_(match).Archive));return c;}),merged=[];
+  var displayed=(contacts||[]).map(function(c){var key=EUC_DEV562_contactKey_(c),match=rows.filter(function(r){return EUC_DEV538_t_(EUC_DEV538_fields_(r).Cle_contact_source)===key;}).sort(function(a,b){return EUC_DEV538_n_(b.id)-EUC_DEV538_n_(a.id);})[0],source=EUC_DEV538_t_(c.nom),corrected=match?EUC_DEV538_t_(EUC_DEV538_fields_(match).Nom_corrige):'';c.sourceNom=source;c.contactKey=key;c.nom=EUC_DEV562_prettyName_(corrected||source);c.nomCorrige=!!corrected;EUC_DEV768_appliquerCoordonnees_(c,match);c.archive=!!(match&&EUC_DEV538_bool_(EUC_DEV538_fields_(match).Archive));return c;}),merged=[];
   displayed.forEach(function(c){var same=merged.filter(function(x){return EUC_DEV538_norm_(x.nom)===EUC_DEV538_norm_(c.nom)&&(x.nomCorrige||c.nomCorrige);})[0];if(!same){merged.push(c);return;}same.telephones=Array.from(new Set((same.telephones||[]).concat(c.telephones||[])));same.courriels=Array.from(new Set((same.courriels||[]).concat(c.courriels||[])));same.annees=Array.from(new Set((same.annees||[]).concat(c.annees||[]))).sort(function(a,b){return b.localeCompare(a,'fr');});same.annee=same.annees[0]||same.annee||c.annee;same.telephone=same.telephones.join(' · ');same.courriel=same.courriels.join(' · ');same.sourceNom=[same.sourceNom,c.sourceNom].filter(Boolean).join(' · ');same.nomCorrige=true;});/* DEV602 : un contact archivé (il a quitté l'entreprise) n'apparaît plus dans les books. */return merged.filter(function(c){return !c.archive;});
 }
 function EUC_DEV562_saveContactCorrection(q){
   var ctx=EUC_DEV538_admin_();q=q||{};var companyKey=EUC_DEV562_companyKey_(q),role=EUC_DEV538_t_(q.role).toUpperCase(),contactKey=EUC_DEV562_trim_(q.contactKey,80),source=EUC_DEV562_trim_(q.nomSource,200),corrected=EUC_DEV562_prettyName_(EUC_DEV562_trim_(q.nomCorrige,200));if(!companyKey||['RESPONSABLE','TUTEUR'].indexOf(role)<0||!contactKey||!corrected)throw new Error('Correction de contact incomplète.');
-  EUC_DEV562_ensureContactTable_();var now=new Date().toISOString(),rows=EUC_DEV562_contactRows_(),existing=rows.filter(function(r){var f=EUC_DEV538_fields_(r);return EUC_DEV562_matchCompany_(r,q)&&EUC_DEV538_t_(f.Role_contact).toUpperCase()===role&&EUC_DEV538_t_(f.Cle_contact_source)===contactKey;})[0],fields={Cle_entreprise:companyKey,SIRET:EUC_DEV538_t_(q.siret).replace(/\D/g,''),Entreprise:EUC_DEV562_trim_(q.entreprise,250),Adresse:EUC_DEV562_trim_(q.adresse,500),Role_contact:role,Cle_contact_source:contactKey,Nom_source:source,Nom_corrige:corrected,Actif:true,Updated_at:now,Updated_by:EUC_DEV538_t_(ctx.email)},record={fields:fields},method='post';if(existing){record.id=existing.id;method='patch';}EUC_ENT_grist(method,'/tables/'+EUC_DEV562_CONTACT_TABLE_+'/records',{records:[record]});EUC_DEV600_annuaireMaj_(function(x){return x.identity===EUC_DEV538_t_(q.identity)&&x.role===role&&x.contactKey===contactKey;},function(x){x.nom=corrected;x.corrige=true;});return{ok:true,nom:corrected};
+  EUC_DEV562_ensureContactTable_();var now=new Date().toISOString(),rows=EUC_DEV562_contactRows_(),existing=rows.filter(function(r){var f=EUC_DEV538_fields_(r);return EUC_DEV562_matchCompany_(r,q)&&EUC_DEV538_t_(f.Role_contact).toUpperCase()===role&&EUC_DEV538_t_(f.Cle_contact_source)===contactKey;})[0],fields={Cle_entreprise:companyKey,SIRET:EUC_DEV538_t_(q.siret).replace(/\D/g,''),Entreprise:EUC_DEV562_trim_(q.entreprise,250),Adresse:EUC_DEV562_trim_(q.adresse,500),Role_contact:role,Cle_contact_source:contactKey,Nom_source:source,Nom_corrige:corrected,Actif:true,Updated_at:now,Updated_by:EUC_DEV538_t_(ctx.email)},record={fields:fields},method='post',coord=EUC_DEV768_coordonneesSaisies_(q);if(coord.telephone!==null)fields.Telephone_corrige=coord.telephone;if(coord.courriel!==null)fields.Courriel_corrige=coord.courriel;if(existing){record.id=existing.id;method='patch';}EUC_ENT_grist(method,'/tables/'+EUC_DEV562_CONTACT_TABLE_+'/records',{records:[record]});EUC_DEV600_annuaireMaj_(function(x){return x.identity===EUC_DEV538_t_(q.identity)&&x.role===role&&x.contactKey===contactKey;},function(x){x.nom=corrected;x.corrige=true;if(coord.telephone)x.telephones=coord.telephone.split(' · ');if(coord.courriel)x.courriels=coord.courriel.split(' · ');});return{ok:true,nom:corrected,telephone:coord.telephone,courriel:coord.courriel};
 }
 function EUC_DEV562_profileRows_(){return EUC_DEV538_optionalRecords_(EUC_DEV562_PROFILE_TABLE_,{});}
 function EUC_DEV562_profileRow_(q){return EUC_DEV562_profileRows_().filter(function(r){return EUC_DEV562_matchCompany_(r,q);}).sort(function(a,b){return EUC_DEV538_n_(b.id)-EUC_DEV538_n_(a.id);})[0]||null;}
@@ -127,4 +127,32 @@ function EUC_DEV563_contactDirectoryCalcul_(){
   });
   if(typeof EUC_DEV602_enrichirAnnuaire_==='function')out=EUC_DEV602_enrichirAnnuaire_(out,EUC_DEV562_contactRows_());
   out.sort(function(a,b){return a.entreprise.localeCompare(b.entreprise,'fr')||a.role.localeCompare(b.role,'fr')||a.nom.localeCompare(b.nom,'fr');});return{ok:true,contacts:out};
+}
+
+/* DEV768 — correction du téléphone et du courriel d'un responsable ou d'un
+ * tuteur depuis le Book (administration). Comme pour le nom, la convention
+ * d'origine n'est jamais réécrite : les coordonnées saisies remplacent à
+ * l'affichage celles des conventions ; une case laissée vide rend les
+ * coordonnées d'origine. Plusieurs valeurs : séparées par une virgule. */
+function EUC_DEV768_valeurs_(texte){return EUC_DEV538_t_(texte).split(/[·,;\n]+/).map(function(x){return x.trim();}).filter(Boolean);}
+function EUC_DEV768_telephone_(brut){
+  var s=EUC_DEV538_t_(brut),plus=/^\s*(\+|00)/.test(s),d=s.replace(/\D/g,'');
+  if(plus&&/^0033/.test(s.replace(/\s/g,'')))d=d.slice(2);
+  if((plus&&/^33\d{9}$/.test(d)))d='0'+d.slice(2);
+  if(/^0\d{9}$/.test(d))return d.replace(/(\d{2})(?=\d)/g,'$1 ');
+  if(plus&&d.length>=8&&d.length<=15)return'+'+d;
+  throw new Error('Numéro de téléphone non reconnu : « '+s.slice(0,40)+' ». Exemple : 06 12 34 56 78.');
+}
+function EUC_DEV768_courriel_(brut){var s=EUC_DEV538_t_(brut).toLowerCase();if(!/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/.test(s)||s.length>200)throw new Error('Adresse de courriel non reconnue : « '+s.slice(0,60)+' ».');return s;}
+function EUC_DEV768_unique_(liste){var vu={},out=[];liste.forEach(function(x){var k=x.replace(/\s/g,'').toLowerCase();if(!vu[k]){vu[k]=true;out.push(x);}});return out.slice(0,5);}
+/* null = champ non transmis (ancienne fenêtre, répertoire) : la valeur enregistrée est conservée. */
+function EUC_DEV768_coordonneesSaisies_(q){q=q||{};return{
+  telephone:q.telephones===undefined||q.telephones===null?null:EUC_DEV768_unique_(EUC_DEV768_valeurs_(q.telephones).map(EUC_DEV768_telephone_)).join(' · '),
+  courriel:q.courriels===undefined||q.courriels===null?null:EUC_DEV768_unique_(EUC_DEV768_valeurs_(q.courriels).map(EUC_DEV768_courriel_)).join(' · ')};}
+function EUC_DEV768_appliquerCoordonnees_(c,ligne){
+  var f=ligne?EUC_DEV538_fields_(ligne):{},tel=EUC_DEV768_valeurs_(f.Telephone_corrige),mel=EUC_DEV768_valeurs_(f.Courriel_corrige);
+  c.telephonesSource=(c.telephones||[]).slice();c.courrielsSource=(c.courriels||[]).slice();
+  if(tel.length){c.telephones=tel;c.telephone=tel.join(' · ');c.telephoneCorrige=true;}
+  if(mel.length){c.courriels=mel;c.courriel=mel.join(' · ');c.courrielCorrige=true;}
+  return c;
 }
