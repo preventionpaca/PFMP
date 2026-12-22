@@ -57,7 +57,7 @@ test('base PFMP : même SIRET, sinon même SIREN ; coordonnées du responsable, 
     { entreprise: 'GARAGE FICTIF', siret: '55208131766522', adresse: '2 RUE FICTIVE 06000 NICE', responsables: [{ nom: 'Jean TEST', telephones: ['0493000000'], courriels: ['contact@exemple.invalid'] }] },
     { entreprise: 'ATELIER FICTIF', siret: '78500806000190', adresse: '5 AVENUE TEST 06200 NICE', responsables: [], tuteurs: [{ nom: 'Paul TUTEUR', courriels: ['t@exemple.invalid'] }] },
     { entreprise: 'SANS SIRET', siret: '' }]);
-  assert.deepStrictEqual(J(P.contactBase(ix, '55208131766522')), { telephone: '04 93 00 00 00', courriel: 'contact@exemple.invalid', contact: 'Jean TEST', role: 'Responsable', source: 'Base PFMP', adresseBase: '2 RUE FICTIVE 06000 NICE' });
+  assert.deepStrictEqual(J(P.contactBase(ix, '55208131766522')), { telephone: '04 93 00 00 00', courriel: 'contact@exemple.invalid', contact: 'Jean TEST', role: 'Responsable', source: 'Base PFMP', adresseBase: '2 RUE FICTIVE 06000 NICE', site: '' });
   const s = P.contactBase(ix, '78500806000999'); assert.equal(s.source, 'Base PFMP (autre établissement)'); assert.deepStrictEqual([s.contact, s.role, s.courriel], ['Paul TUTEUR', 'Tuteur', 't@exemple.invalid']);
   assert.equal(P.contactBase(ix, '11111111111111'), null);
 });
@@ -83,8 +83,8 @@ test('onglet ajouté : feuilles et macros d’origine intactes, onglet « Prospe
   }
   const nv = cl2.feuilles[2]; assert.equal(nv.chemin, 'xl/worksheets/sheet4.xml');
   const f = await P.lireFeuille(cl2, nv);
-  assert.deepStrictEqual(J(['A', 'B', 'E', 'F', 'K', 'L'].map(c => f.lignes[1].cellules[c])), ['GARAGE <FICTIF> & "FILS"', '55208131766522', 'NICE', 'Active', 'À chercher sur internet', 'Rechercher']);
-  assert.equal(f.lignes[0].cellules.L, 'Recherche internet');
+  assert.deepStrictEqual(J(['A', 'B', 'E', 'F', 'L', 'M'].map(c => f.lignes[1].cellules[c])), ['GARAGE <FICTIF> & "FILS"', '55208131766522', 'NICE', 'Active', 'À chercher sur internet', 'Rechercher']);
+  assert.equal(f.lignes[0].cellules.L, 'Source'); assert.equal(f.lignes[0].cellules.I, 'Site internet'); assert.equal(f.lignes[0].cellules.M, 'Recherche internet');
   const xml = await cl2.lire(nv.chemin); assert.match(xml, /<f>HYPERLINK\(&quot;https:\/\/www\.google\.com\/search\?q=[^<]*&quot;,&quot;Rechercher&quot;\)<\/f>/);
   assert.match(await cl2.lire('[Content_Types].xml'), /<Override PartName="\/xl\/worksheets\/sheet4\.xml" ContentType="application\/vnd\.openxmlformats-officedocument\.spreadsheetml\.worksheet\+xml"\/><\/Types>$/);
   assert.match(cl2.wb, /<sheet name="Prospection" sheetId="13" r:id="rIdP767"\/><\/sheets>/);
@@ -105,6 +105,50 @@ test('écran : administration seulement, un seul appel serveur de lecture (toute
   assert.match(bloc, /limite=setTimeout\(function\(\)\{E\.stop=true\},20\*60000\)/);
   assert.ok(!/__LIEN_|loucodi|lycee-les-eucalyptus/.test(html), 'aucune adresse de l’application');
   new vm.Script(bloc);
+});
+
+/* DEV769 : copier-coller. */
+test('collage avec titres : colonnes reconnues (accents, ordre libre), SIRET nettoyé, doublons regroupés, lignes sans SIRET ignorées, ordre conservé', () => {
+  const r = P.collage('Entreprise\tN° SIRET\tTél.\tE-mail\tSite internet\r\nGARAGE FICTIF\t552 081 317 66522\t493000000\t\t\r\n"ATELIER\n""TEST"""\t78500806000190\t\tcontact@exemple.invalid\twww.exemple.invalid\r\nSANS SIRET\t\t\t\t\r\nGARAGE FICTIF\t55208131766522\t\tg@exemple.invalid\t\r\n');
+  assert.equal(r.entete, true); assert.deepStrictEqual([r.ignorees, r.doublons], [1, 1]);
+  assert.deepStrictEqual(J(r.lignes), [
+    { siret: '55208131766522', nom: 'GARAGE FICTIF', telephone: '04 93 00 00 00', courriel: 'g@exemple.invalid', site: '', ordre: 0 },
+    { siret: '78500806000190', nom: 'ATELIER\n"TEST"', telephone: '', courriel: 'contact@exemple.invalid', site: 'www.exemple.invalid', ordre: 1 }]);
+});
+test('collage sans titres : SIRET seul, ou colonnes devinées au contenu ; point-virgule accepté ; rien de valable → aucune ligne', () => {
+  assert.deepStrictEqual(J(P.collage('55208131766522\n7850080600019\n').lignes.map(x => [x.siret, x.nom])), [['55208131766522', ''], ['07850080600019', '']]);
+  const r = P.collage('https://exemple.invalid/contact\t04.93.00.00.00\tGARAGE TEST\t55208131766522\tx@exemple.invalid');
+  assert.deepStrictEqual(J(r.lignes[0]), { siret: '55208131766522', nom: 'GARAGE TEST', telephone: '04 93 00 00 00', courriel: 'x@exemple.invalid', site: 'https://exemple.invalid/contact', ordre: 0 });
+  assert.equal(P.collage('SIRET;Nom\n55208131766522;GARAGE').lignes[0].nom, 'GARAGE');
+  assert.equal(P.collage('Siret\tLibellé maison\n55208131766522\tGARAGE MAISON').lignes[0].nom, 'GARAGE MAISON');
+  const v = P.collage('bonjour\n123\n'); assert.deepStrictEqual([v.lignes.length, v.ignorees], [0, 2]);
+});
+test('compléter les cases vides : valeurs collées gardées, base PFMP pour le reste, nom de l’annuaire si absent', () => {
+  const b = { telephone: '04 93 11 11 11', courriel: 'base@exemple.invalid', contact: 'Jean TEST', role: 'Responsable', source: 'Base PFMP', adresseBase: '', site: 'https://base.invalid' };
+  const a = { trouve: true, adresse: '2 RUE', cp: '06000', ville: 'NICE', etat: 'Active', nomAnnuaire: 'NOM ANNUAIRE' };
+  const o = P.ligne({ siret: '55208131766522', nom: '', telephone: '06 00 00 00 00', courriel: '', site: '' }, a, b);
+  assert.deepStrictEqual([o.nom, o.telephone, o.courriel, o.site, o.source, o.recherche], ['NOM ANNUAIRE', '06 00 00 00 00', 'base@exemple.invalid', 'https://base.invalid', 'Fourni + Base PFMP', '']);
+  const f = P.ligne({ siret: '55208131766522', nom: 'MON NOM', telephone: '06 00 00 00 00', courriel: 'moi@exemple.invalid', site: 'www.moi.invalid' }, a, b);
+  assert.deepStrictEqual([f.nom, f.telephone, f.courriel, f.site, f.source], ['MON NOM', '06 00 00 00 00', 'moi@exemple.invalid', 'www.moi.invalid', 'Fourni']);
+  const n = P.ligne({ siret: '55208131766522', nom: '', telephone: '', courriel: '', site: '' }, a, null);
+  assert.deepStrictEqual([n.nom, n.source], ['NOM ANNUAIRE', 'À chercher sur internet']); assert.match(n.recherche, /NOM%20ANNUAIRE/);
+});
+test('collage → nouveau classeur « Prospection » lisible, et texte tabulé à recoller', async () => {
+  const l = [P.ligne({ siret: '55208131766522', nom: 'GARAGE\tTEST', telephone: '', courriel: '', site: 'www.x.invalid' }, { trouve: true, adresse: '2 RUE', cp: '06000', ville: 'NICE', etat: 'Active' }, null)];
+  const cl = await P.ouvrir(new Uint8Array(await (await P.nouveauClasseur(l)).arrayBuffer()));
+  assert.deepStrictEqual(J(cl.feuilles.map(f => [f.nom, f.chemin])), [['Prospection', 'xl/worksheets/sheet1.xml']]);
+  const f = await P.lireFeuille(cl, cl.feuilles[0]);
+  assert.deepStrictEqual(J(['A', 'B', 'I', 'M'].map(c => f.lignes[1].cellules[c])), ['GARAGE\tTEST', '55208131766522', 'www.x.invalid', 'Rechercher']);
+  assert.match(await cl.lire('[Content_Types].xml'), /sheet1\.xml/); assert.match(await cl.lire('_rels/.rels'), /xl\/workbook\.xml/);
+  const t = P.tsv(l).split('\n'); assert.equal(t.length, 2); assert.equal(t[0].split('\t').length, 13); assert.equal(t[1].split('\t')[0], 'GARAGE TEST');
+});
+test('écran collage : bascule de mode, bouton Copier avec indicateur, délai et état rétabli', () => {
+  assert.match(html, /<div id="prospection767Modes" role="group"[^>]*><button type="button" class="secondary" data-mode="fichier" aria-pressed="true">Fichier Excel<\/button><button type="button" class="secondary" data-mode="coller" aria-pressed="false">Copier-coller<\/button><\/div>/);
+  assert.match(html, /<textarea id="prospection767Texte"/); assert.match(html, /<button id="prospection767Copier" type="button" class="secondary" hidden>Copier le résultat<\/button>/);
+  assert.match(bloc, /function mode\(m\)\{if\(E\.enCours\)return;/); assert.match(bloc, /function colle\(\)\{if\(E\.enCours\)return;/);
+  assert.match(bloc, /if\(E\.enCours\|\|b\.disabled\|\|!E\.lignes\.length\)return;occupe\(b,true,'Copie…'\)/);
+  assert.match(bloc, /tm=setTimeout\(function\(\)\{ko\(new Error\('délai dépassé'\)\)\},10000\)/); assert.match(bloc, /finally\{clearTimeout\(tm\);occupe\(b,false\)\}/);
+  assert.match(bloc, /var liste=colleMode\?E\.collage\.lignes\.slice\(\):siretsDuFichier\(E\.f,E\.et\)/);
 });
 
 (async () => {

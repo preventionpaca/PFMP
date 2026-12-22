@@ -1,5 +1,13 @@
 # État du projet Eucalyptus PFMP
 
+## Mise à jour du 22 décembre 2026 — DEV769 : prospection par copier-coller (Book, administration)
+
+- La fenêtre « Enrichir un fichier Excel — prospection » propose deux modes : « Fichier Excel » (inchangé) et « Copier-coller ». On colle un tableau copié dans Excel (tabulations, ou points-virgules) : SIRET obligatoire, nom, téléphone, courriel et site facultatifs. La ligne de titres est reconnue quand elle existe (accents et libellés courants) ; sans titres, les colonnes sont devinées au contenu. Une colonne de SIRET seule suffit.
+- Les cases remplies sont conservées ; les cases vides sont complétées : nom et adresse par l'annuaire data.gouv, téléphone, courriel, contact et site (quand il est connu) par la base PFMP. Colonne « Source » : « Fourni », « Base PFMP », « Fourni + Base PFMP » ou « À chercher sur internet » (lien de recherche). Doublons regroupés, lignes sans SIRET valable comptées et ignorées, ordre du collage conservé.
+- Résultat : un nouveau classeur « Prospection » à télécharger, et un bouton « Copier le résultat » (texte tabulé à recoller dans un tableur). Une colonne « Site internet » est aussi ajoutée à l'onglet produit en mode fichier.
+- Aucune écriture serveur ; un seul appel de lecture (base PFMP), comme DEV767.
+- Tests : `tests/run-dev767-tests.js` (12, dont 5 nouveaux, données fictives).
+
 ## Mise à jour du 19 décembre 2026 — DEV768 : corriger le téléphone et le courriel d'un contact (Book, administration)
 
 - Book des entreprises, administration : le bouton « Corriger le nom » devient « Corriger le contact ». La fenêtre propose le nom, le téléphone et le courriel du responsable ou du tuteur ; on peut corriger une valeur ou en ajouter une quand la convention n'en avait pas (plusieurs valeurs séparées par une virgule).
