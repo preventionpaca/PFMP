@@ -7,6 +7,7 @@
 - Résultat : un nouveau classeur « Prospection » à télécharger, et un bouton « Copier le résultat » (texte tabulé à recoller dans un tableur). Une colonne « Site internet » est aussi ajoutée à l'onglet produit en mode fichier.
 - Aucune écriture serveur ; un seul appel de lecture (base PFMP), comme DEV767.
 - Tests : `tests/run-dev767-tests.js` (12, dont 5 nouveaux, données fictives).
+- Publié sur le vert @1351 (52/52 routes valides, suite complète : 1 714 tests). Parcours réel sur le vert (Book administration, lecture seule) : collage de 4 lignes (titres, SIRET seul, SIRET + nom + téléphone, ligne sans SIRET, doublon) → « 2 SIRET différents, 1 doublon regroupé, 1 ligne ignorée » ; enrichissement terminé en 6 s, nom et adresse complétés par l'annuaire, téléphone collé conservé (source « Fourni ») ; « Copier le résultat » vérifié dans le presse-papiers (13 colonnes) ; retour au mode fichier correct. Téléchargement du classeur non déclenché sur le vert (vérifié hors ligne : LibreOffice ouvre l'onglet « Prospection »).
 
 ## Mise à jour du 19 décembre 2026 — DEV768 : corriger le téléphone et le courriel d'un contact (Book, administration)
 
